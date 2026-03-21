@@ -2,7 +2,6 @@ import { Plus, ShoppingCart, TrendingUp, Calendar } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { useNavigate } from "react-router-dom";
-import styled from "styled-components";
 import useShoppingCartContext from "@/hooks/use-shopping-cart-context";
 
 export function Dashboard() {
@@ -17,238 +16,128 @@ export function Dashboard() {
 	const completedCarts = items.filter((cart) => cart.completed);
 
 	return (
-		<Container>
+		<div className="flex flex-col bg-background h-dvh w-full">
 			{/* Header */}
-			<Header>
-				<HeaderContent>
-					<Title>Olá!👋</Title>
-					<Subtitle>Pronto para sua próxima ida às compras?</Subtitle>
-				</HeaderContent>
-				<TotalBadge>
-					<TrendingUp className="h-4 w-4" />
-					<span>${totalSpentThisMonth.toFixed(2)}</span>
-				</TotalBadge>
-			</Header>
+			<div className="shrink-0 px-4 pt-4 pb-4 border-b border-border">
+				<div className="flex items-center justify-between mb-4">
+					<div>
+						<h1 className="text-2xl font-bold text-foreground">Olá!👋</h1>
+						<p className="text-muted-foreground text-sm">
+							Pronto para sua próxima ida às compras?
+						</p>
+					</div>
+					<div className="flex items-center gap-2 bg-primary/10 px-3 py-2 rounded-xl text-primary font-medium text-sm">
+						<TrendingUp className="h-4 w-4" />
+						<span>${totalSpentThisMonth.toFixed(2)}</span>
+					</div>
+				</div>
 
-			{/* Quick Actions */}
-			<QuickActions>
-				<Button variant="primary" onClick={() => navigate("/create-cart")}>
-					<Plus className="h-6 w-6" />
-					<span>Novo Carrinho</span>
-				</Button>
-				<Button variant="outline" onClick={() => navigate("/insights")}>
-					<TrendingUp className="h-6 w-6" />
-					<span>Métricas</span>
-				</Button>
-			</QuickActions>
+				{/* Quick Actions */}
+				<div className="grid grid-cols-2 gap-3">
+					<Button
+						variant="primary"
+						className="h-16 flex-col gap-2"
+						onClick={() => navigate("/create-cart")}
+					>
+						<Plus className="h-5 w-5" />
+						<span className="text-sm">Novo Carrinho</span>
+					</Button>
+					<Button
+						variant="outline"
+						className="h-16 flex-col gap-2"
+						onClick={() => navigate("/insights")}
+					>
+						<TrendingUp className="h-5 w-5" />
+						<span className="text-sm">Métricas</span>
+					</Button>
+				</div>
+			</div>
 
-			<div
-				style={{
-					display: "flex",
-					flexDirection: "column",
-					overflow: "scroll",
-					height: "59vh",
-					padding: "4px",
-				}}
-			>
+			<div className="flex-1 overflow-y-auto px-4 pt-4 pb-20">
 				{/* Active Carts */}
 				{activeCarts.length > 0 && (
-					<Section>
-						<SectionTitle>Carrinhos Ativos</SectionTitle>
-						<CartsGrid>
+					<div className="mb-6">
+						<h2 className="text-lg font-semibold mb-3 text-foreground">
+							Carrinhos Ativos
+						</h2>
+						<div className="flex flex-col gap-3">
 							{activeCarts.map((cart) => (
-								<CartCard
+								<Card
 									key={cart.id}
+									className="p-4 cursor-pointer"
 									onClick={() => navigate(`/cart/${cart.id}`)}
 								>
-									<CartContent>
-										<CartLeft>
-											<CartIcon $variant="primary">
+									<div className="flex items-center justify-between">
+										<div className="flex items-center gap-3">
+											<div className="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
 												<ShoppingCart className="h-5 w-5" />
-											</CartIcon>
-											<CartDetails>
-												<CartName>{cart.name}</CartName>
-												<CartMeta>{cart.itemCount} itens</CartMeta>
-											</CartDetails>
-										</CartLeft>
-										<CartRight>
-											<CartTotal>${cart.total.toFixed(2)}</CartTotal>
-											<CartDate>
+											</div>
+											<div>
+												<h3 className="font-medium text-foreground">
+													{cart.name}
+												</h3>
+												<p className="text-sm text-muted-foreground">
+													{cart.itemCount} itens
+												</p>
+											</div>
+										</div>
+										<div className="text-right">
+											<p className="font-semibold text-foreground">
+												${cart.total.toFixed(2)}
+											</p>
+											<div className="flex items-center gap-1 text-xs text-muted-foreground">
 												<Calendar className="h-3 w-3" />
 												{cart.date}
-											</CartDate>
-										</CartRight>
-									</CartContent>
-								</CartCard>
+											</div>
+										</div>
+									</div>
+								</Card>
 							))}
-						</CartsGrid>
-					</Section>
+						</div>
+					</div>
 				)}
 
 				{/* Recent Completed Carts */}
-				<Section>
-					<SectionTitle>Compras Recentes</SectionTitle>
-					<CartsGrid>
+				<div className="mb-6">
+					<h2 className="text-lg font-semibold mb-3 text-foreground">
+						Compras Recentes
+					</h2>
+					<div className="flex flex-col gap-3">
 						{completedCarts.slice(0, 3).map((cart) => (
-							<CartCard
+							<Card
 								key={cart.id}
-								$completed
+								className="p-4 cursor-pointer opacity-75"
 								onClick={() => navigate(`/cart/${cart.id}`)}
 							>
-								<CartContent>
-									<CartLeft>
-										<CartIcon $variant="success">
+								<div className="flex items-center justify-between">
+									<div className="flex items-center gap-3">
+										<div className="h-10 w-10 bg-success/10 rounded-xl flex items-center justify-center text-success">
 											<ShoppingCart className="h-5 w-5" />
-										</CartIcon>
-										<CartDetails>
-											<CartName>{cart.name}</CartName>
-											<CartMeta>{cart.itemCount} itens • Finalizada</CartMeta>
-										</CartDetails>
-									</CartLeft>
-									<CartRight>
-										<CartTotal>${cart.total.toFixed(2)}</CartTotal>
-										<CartDate>
+										</div>
+										<div>
+											<h3 className="font-medium text-foreground">
+												{cart.name}
+											</h3>
+											<p className="text-sm text-muted-foreground">
+												{cart.itemCount} itens • Finalizada
+											</p>
+										</div>
+									</div>
+									<div className="text-right">
+										<p className="font-semibold text-foreground">
+											${cart.total.toFixed(2)}
+										</p>
+										<div className="flex items-center gap-1 text-xs text-muted-foreground">
 											<Calendar className="h-3 w-3" />
 											{cart.date}
-										</CartDate>
-									</CartRight>
-								</CartContent>
-							</CartCard>
+										</div>
+									</div>
+								</div>
+							</Card>
 						))}
-					</CartsGrid>
-				</Section>
+					</div>
+				</div>
 			</div>
-		</Container>
+		</div>
 	);
 }
-
-const Container = styled.div`
-	min-height: 100vh;
-	background-color: ${({ theme }) => theme.colors.background};
-	padding: 1rem;
-	padding-bottom: 5rem;
-`;
-
-const Header = styled.div`
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	margin-bottom: 2rem;
-`;
-
-const HeaderContent = styled.div``;
-
-const Title = styled.h1`
-	font-size: 1.5rem;
-	font-weight: 700;
-	color: ${({ theme }) => theme.colors.foreground};
-`;
-
-const Subtitle = styled.p`
-	color: ${({ theme }) => theme.colors.mutedForeground};
-`;
-
-const TotalBadge = styled.div`
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
-	background-color: ${({ theme }) => theme.colors.primary}1a;
-	padding: 0.5rem 0.75rem;
-	border-radius: ${({ theme }) => theme.radius};
-	color: ${({ theme }) => theme.colors.primary};
-	font-weight: 500;
-	font-size: 0.875rem;
-`;
-
-const QuickActions = styled.div`
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 1rem;
-	margin-bottom: 1.5rem;
-
-	${Button} {
-		height: 5rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-	}
-`;
-
-const Section = styled.div`
-	margin-bottom: 1.5rem;
-`;
-
-const SectionTitle = styled.h2`
-	font-size: 1.125rem;
-	font-weight: 600;
-	margin-bottom: 0.75rem;
-	color: ${({ theme }) => theme.colors.foreground};
-`;
-
-const CartsGrid = styled.div`
-	display: flex;
-	flex-direction: column;
-	gap: 0.75rem;
-`;
-
-const CartCard = styled(Card)<{ $completed?: boolean }>`
-	padding: 1rem;
-	cursor: pointer;
-	opacity: ${({ $completed }) => ($completed ? 0.75 : 1)};
-`;
-
-const CartContent = styled.div`
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-`;
-
-const CartLeft = styled.div`
-	display: flex;
-	align-items: center;
-	gap: 0.75rem;
-`;
-
-const CartIcon = styled.div<{ $variant: "primary" | "success" }>`
-	height: 2.5rem;
-	width: 2.5rem;
-	background-color: ${({ theme, $variant }) =>
-		$variant === "primary"
-			? `${theme.colors.primary}1a`
-			: `${theme.colors.success}1a`};
-	border-radius: ${({ theme }) => theme.radius};
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	color: ${({ theme, $variant }) =>
-		$variant === "primary" ? theme.colors.primary : theme.colors.success};
-`;
-
-const CartDetails = styled.div``;
-
-const CartName = styled.h3`
-	font-weight: 500;
-	color: ${({ theme }) => theme.colors.foreground};
-`;
-
-const CartMeta = styled.p`
-	font-size: 0.875rem;
-	color: ${({ theme }) => theme.colors.mutedForeground};
-`;
-
-const CartRight = styled.div`
-	text-align: right;
-`;
-
-const CartTotal = styled.p`
-	font-weight: 600;
-	color: ${({ theme }) => theme.colors.foreground};
-`;
-
-const CartDate = styled.div`
-	display: flex;
-	align-items: center;
-	gap: 0.25rem;
-	font-size: 0.75rem;
-	color: ${({ theme }) => theme.colors.mutedForeground};
-`;

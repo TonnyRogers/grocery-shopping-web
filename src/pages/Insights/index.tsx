@@ -18,7 +18,7 @@ import {
 	BarChart,
 	Bar,
 } from "recharts";
-import styled from "styled-components";
+import { cn } from "@/lib/utils";
 
 export function Insights() {
 	const navigate = useNavigate();
@@ -52,9 +52,9 @@ export function Insights() {
 		((currentMonthTotal - lastMonthTotal) / lastMonthTotal) * 100;
 
 	return (
-		<Container>
-			<Header>
-				<HeaderContent>
+		<div className="flex flex-col bg-background" style={{ height: "100dvh" }}>
+			<div className="shrink-0 bg-background border-b border-border">
+				<div className="flex items-center gap-4 p-4">
 					<Button
 						variant="ghost"
 						size="sm"
@@ -63,24 +63,18 @@ export function Insights() {
 					>
 						<ArrowLeft style={{ height: "16px", width: "16px" }} />
 					</Button>
-					<Title>Informações sobre gastos📊</Title>
-				</HeaderContent>
-			</Header>
+					<h1 className="text-xl font-semibold text-foreground">
+						Informações sobre gastos📊
+					</h1>
+				</div>
+			</div>
 
-			<div
-				style={{
-					display: "flex",
-					flexDirection: "column",
-					overflow: "scroll",
-					height: "65vh",
-					padding: "4px",
-				}}
-			>
-				<Content>
-					<SummaryGrid>
+			<div className="flex-1 overflow-y-auto pb-20">
+				<div className="p-4 flex flex-col gap-6">
+					<div className="grid grid-cols-2 gap-4">
 						<Card style={{ padding: "16px" }}>
-							<SummaryCardContent>
-								<IconContainer>
+							<div className="flex items-center gap-3">
+								<div className="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center">
 									<DollarSign
 										style={{
 											height: "20px",
@@ -88,37 +82,53 @@ export function Insights() {
 											color: "hsl(var(--primary))",
 										}}
 									/>
-								</IconContainer>
-								<SummaryInfo>
-									<SummaryLabel>Este mês</SummaryLabel>
-									<SummaryValue>${currentMonthTotal}</SummaryValue>
-								</SummaryInfo>
-							</SummaryCardContent>
+								</div>
+								<div>
+									<p className="text-sm text-muted-foreground">Este mês</p>
+									<p className="text-xl font-bold text-foreground">
+										${currentMonthTotal}
+									</p>
+								</div>
+							</div>
 						</Card>
 
 						<Card style={{ padding: "16px" }}>
-							<SummaryCardContent>
-								<TrendIconContainer $isPositive={percentageChange > 0}>
+							<div className="flex items-center gap-3">
+								<div
+									className={cn(
+										"h-10 w-10 rounded-xl flex items-center justify-center",
+										percentageChange > 0
+											? "bg-warning/10 text-warning"
+											: "bg-success/10 text-success",
+									)}
+								>
 									{percentageChange > 0 ? (
 										<TrendingUp style={{ height: "20px", width: "20px" }} />
 									) : (
 										<TrendingDown style={{ height: "20px", width: "20px" }} />
 									)}
-								</TrendIconContainer>
-								<SummaryInfo>
-									<SummaryLabel>Vs mês passado</SummaryLabel>
-									<TrendValue $isPositive={percentageChange > 0}>
+								</div>
+								<div>
+									<p className="text-sm text-muted-foreground">Vs mês passado</p>
+									<p
+										className={cn(
+											"text-xl font-bold",
+											percentageChange > 0 ? "text-warning" : "text-success",
+										)}
+									>
 										{percentageChange > 0 ? "+" : ""}
 										{percentageChange.toFixed(1)}%
-									</TrendValue>
-								</SummaryInfo>
-							</SummaryCardContent>
+									</p>
+								</div>
+							</div>
 						</Card>
-					</SummaryGrid>
+					</div>
 
 					<Card style={{ padding: "24px" }}>
-						<ChartTitle>Tendência de gastos mensais</ChartTitle>
-						<ChartContainer>
+						<h3 className="text-lg font-semibold mb-4 text-foreground">
+							Tendência de gastos mensais
+						</h3>
+						<div style={{ height: "192px" }}>
 							<ResponsiveContainer width="100%" height="100%">
 								<LineChart data={monthlyData}>
 									<CartesianGrid
@@ -140,12 +150,14 @@ export function Insights() {
 									/>
 								</LineChart>
 							</ResponsiveContainer>
-						</ChartContainer>
+						</div>
 					</Card>
 
 					<Card style={{ padding: "24px" }}>
-						<ChartTitle>Análise semanal deste mês</ChartTitle>
-						<ChartContainer>
+						<h3 className="text-lg font-semibold mb-4 text-foreground">
+							Análise semanal deste mês
+						</h3>
+						<div style={{ height: "192px" }}>
 							<ResponsiveContainer width="100%" height="100%">
 								<BarChart data={weeklyData}>
 									<CartesianGrid
@@ -165,34 +177,44 @@ export function Insights() {
 									/>
 								</BarChart>
 							</ResponsiveContainer>
-						</ChartContainer>
+						</div>
 					</Card>
 
 					<Card style={{ padding: "24px" }}>
-						<ChartTitle>Spending by Category</ChartTitle>
-						<CategoryList>
+						<h3 className="text-lg font-semibold mb-4 text-foreground">
+							Spending by Category
+						</h3>
+						<div className="flex flex-col gap-4">
 							{categoryData.map((category) => (
-								<CategoryItem key={category.category}>
-									<CategoryInfo>
-										<CategoryHeader>
-											<CategoryName>{category.category}</CategoryName>
-											<CategoryAmount>${category.amount}</CategoryAmount>
-										</CategoryHeader>
-										<ProgressBarContainer>
-											<ProgressBarFill
-												style={{ width: `${category.percentage}%` }}
+								<div key={category.category} className="flex items-center gap-4">
+									<div className="flex-1">
+										<div className="flex justify-between items-center mb-1">
+											<span className="text-sm font-medium text-foreground">
+												{category.category}
+											</span>
+											<span className="text-sm text-muted-foreground">
+												${category.amount}
+											</span>
+										</div>
+										<div className="h-2 bg-muted rounded-full overflow-hidden">
+											<div
+												className="h-full transition-all duration-300 ease-in"
+												style={{
+													width: `${category.percentage}%`,
+													background: "var(--gradient-primary)",
+												}}
 											/>
-										</ProgressBarContainer>
-									</CategoryInfo>
-									<CategoryPercentage>
+										</div>
+									</div>
+									<span className="text-xs text-muted-foreground">
 										{category.percentage}%
-									</CategoryPercentage>
-								</CategoryItem>
+									</span>
+								</div>
 							))}
-						</CategoryList>
+						</div>
 					</Card>
 
-					<StatsGrid>
+					<div className="grid grid-cols-2 gap-4">
 						<Card style={{ padding: "16px", textAlign: "center" }}>
 							<Calendar
 								style={{
@@ -202,8 +224,8 @@ export function Insights() {
 									margin: "0 auto 8px",
 								}}
 							/>
-							<StatLabel>Média por compra</StatLabel>
-							<StatValue>$112.50</StatValue>
+							<p className="text-sm text-muted-foreground">Média por compra</p>
+							<p className="text-xl font-bold text-foreground">$112.50</p>
 						</Card>
 
 						<Card style={{ padding: "16px", textAlign: "center" }}>
@@ -215,180 +237,12 @@ export function Insights() {
 									margin: "0 auto 8px",
 								}}
 							/>
-							<StatLabel>Compras</StatLabel>
-							<StatValue>4 este mês</StatValue>
+							<p className="text-sm text-muted-foreground">Compras</p>
+							<p className="text-xl font-bold text-foreground">4 este mês</p>
 						</Card>
-					</StatsGrid>
-				</Content>
+					</div>
+				</div>
 			</div>
-		</Container>
+		</div>
 	);
 }
-
-const Container = styled.div`
-	min-height: 100vh;
-	background: ${({ theme }) => theme.colors.background};
-`;
-
-const Header = styled.div`
-	position: sticky;
-	top: 0;
-	background: ${({ theme }) => theme.colors.background};
-	border-bottom: 1px solid ${({ theme }) => theme.colors.border};
-	z-index: 10;
-`;
-
-const HeaderContent = styled.div`
-	display: flex;
-	align-items: center;
-	gap: 16px;
-	padding: 16px;
-`;
-
-const Title = styled.h1`
-	font-size: 1.25rem;
-	font-weight: 600;
-	color: ${({ theme }) => theme.colors.foreground};
-`;
-
-const Content = styled.div`
-	padding: 16px;
-	display: flex;
-	flex-direction: column;
-	gap: 24px;
-`;
-
-const SummaryGrid = styled.div`
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 16px;
-`;
-
-const SummaryCardContent = styled.div`
-	display: flex;
-	align-items: center;
-	gap: 12px;
-`;
-
-const IconContainer = styled.div`
-	height: 40px;
-	width: 40px;
-	background: ${({ theme }) => theme.colors.primary}10;
-	border-radius: ${({ theme }) => theme.radius};
-	display: flex;
-	align-items: center;
-	justify-content: center;
-`;
-
-const TrendIconContainer = styled.div<{ $isPositive: boolean }>`
-	height: 40px;
-	width: 40px;
-	border-radius: ${({ theme }) => theme.radius};
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	background: ${({ $isPositive, theme }) =>
-		$isPositive ? theme.colors.warning + "10" : theme.colors.success + "10"};
-	color: ${({ $isPositive, theme }) =>
-		$isPositive ? theme.colors.warning : theme.colors.success};
-`;
-
-const SummaryInfo = styled.div``;
-
-const SummaryLabel = styled.p`
-	font-size: 0.875rem;
-	color: ${({ theme }) => theme.colors.mutedForeground};
-`;
-
-const SummaryValue = styled.p`
-	font-size: 1.25rem;
-	font-weight: 700;
-	color: ${({ theme }) => theme.colors.foreground};
-`;
-
-const TrendValue = styled.p<{ $isPositive: boolean }>`
-	font-size: 1.25rem;
-	font-weight: 700;
-	color: ${({ $isPositive, theme }) =>
-		$isPositive ? theme.colors.warning : theme.colors.success};
-`;
-
-const ChartTitle = styled.h3`
-	font-size: 1.125rem;
-	font-weight: 600;
-	margin-bottom: 16px;
-	color: ${({ theme }) => theme.colors.foreground};
-`;
-
-const ChartContainer = styled.div`
-	height: 192px;
-`;
-
-const CategoryList = styled.div`
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
-`;
-
-const CategoryItem = styled.div`
-	display: flex;
-	align-items: center;
-	gap: 16px;
-`;
-
-const CategoryInfo = styled.div`
-	flex: 1;
-`;
-
-const CategoryHeader = styled.div`
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	margin-bottom: 4px;
-`;
-
-const CategoryName = styled.span`
-	font-size: 0.875rem;
-	font-weight: 500;
-	color: ${({ theme }) => theme.colors.foreground};
-`;
-
-const CategoryAmount = styled.span`
-	font-size: 0.875rem;
-	color: ${({ theme }) => theme.colors.mutedForeground};
-`;
-
-const ProgressBarContainer = styled.div`
-	height: 8px;
-	background: ${({ theme }) => theme.colors.muted};
-	border-radius: 9999px;
-	overflow: hidden;
-`;
-
-const ProgressBarFill = styled.div`
-	height: 100%;
-	background: ${({ theme }) => theme.gradients.primary};
-	transition: all 0.3s ease;
-`;
-
-const CategoryPercentage = styled.span`
-	font-size: 0.75rem;
-	color: ${({ theme }) => theme.colors.mutedForeground};
-`;
-
-const StatsGrid = styled.div`
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 16px;
-`;
-
-const StatLabel = styled.p`
-	font-size: 0.875rem;
-	color: ${({ theme }) => theme.colors.mutedForeground};
-`;
-
-const StatValue = styled.p`
-	font-size: 1.25rem;
-	font-weight: 700;
-	color: ${({ theme }) => theme.colors.foreground};
-`;

@@ -4,7 +4,6 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useNavigate } from "react-router-dom";
-import styled from "styled-components";
 import useShoppingCartContext from "@/hooks/use-shopping-cart-context";
 
 interface ShoppingCart {
@@ -29,11 +28,13 @@ export function CartsOverview() {
 	const completedCarts = filteredCarts.filter((cart) => cart.completed);
 
 	return (
-		<Container>
-			<Header>
-				<HeaderContent>
-					<HeaderTop>
-						<Title>Lista de Carrinhos</Title>
+		<div className="flex flex-col bg-background" style={{ height: "100dvh" }}>
+			<div className="shrink-0 bg-background border-b border-border">
+				<div className="p-4">
+					<div className="flex items-center justify-between mb-4">
+						<h1 className="text-2xl font-bold text-foreground">
+							Lista de Carrinhos
+						</h1>
 						<Button
 							onClick={() => navigate("/create-cart")}
 							size="sm"
@@ -44,9 +45,9 @@ export function CartsOverview() {
 							/>
 							Novo Carrinho
 						</Button>
-					</HeaderTop>
+					</div>
 
-					<SearchContainer>
+					<div className="relative">
 						<Search
 							style={{
 								position: "absolute",
@@ -64,33 +65,27 @@ export function CartsOverview() {
 							placeholder="Buscar carrinho..."
 							style={{ paddingLeft: "40px" }}
 						/>
-					</SearchContainer>
-				</HeaderContent>
-			</Header>
-			<div
-				style={{
-					display: "flex",
-					flexDirection: "column",
-					overflow: "scroll",
-					height: "73vh",
-					padding: "4px",
-				}}
-			>
-				<Content>
+					</div>
+				</div>
+			</div>
+
+			<div className="flex-1 overflow-y-auto pb-20">
+				<div className="p-4 flex flex-col gap-6">
 					{activeCarts.length > 0 && (
-						<Section>
-							<SectionTitle>
+						<div>
+							<h2 className="text-lg font-semibold mb-3 text-foreground">
 								Compras em andamento ({activeCarts.length})
-							</SectionTitle>
-							<CartsList>
+							</h2>
+							<div className="flex flex-col gap-3">
 								{activeCarts.map((cart) => (
-									<CartCard
+									<Card
 										key={cart.id}
+										className="p-4 cursor-pointer"
 										onClick={() => navigate(`/cart/${cart.id}`)}
 									>
-										<CartContent>
-											<CartLeft>
-												<ActiveCartIcon>
+										<div className="flex items-center justify-between">
+											<div className="flex items-center gap-3">
+												<div className="h-12 w-12 bg-primary/10 rounded-xl flex items-center justify-center">
 													<ShoppingCart
 														style={{
 															height: "24px",
@@ -98,41 +93,46 @@ export function CartsOverview() {
 															color: "hsl(var(--primary))",
 														}}
 													/>
-												</ActiveCartIcon>
-												<CartInfo>
-													<CartName>{cart.name}</CartName>
-													<CartStatus>
+												</div>
+												<div>
+													<h3 className="font-medium text-foreground">
+														{cart.name}
+													</h3>
+													<p className="text-sm text-muted-foreground">
 														{cart.itemCount} itens • Em progresso
-													</CartStatus>
-												</CartInfo>
-											</CartLeft>
-											<CartRight>
-												<CartTotal>${cart.total.toFixed(2)}</CartTotal>
-												<CartDate>
+													</p>
+												</div>
+											</div>
+											<div className="text-right">
+												<p className="font-semibold text-foreground">
+													${cart.total.toFixed(2)}
+												</p>
+												<div className="flex items-center gap-1 text-xs text-muted-foreground">
 													<Calendar style={{ height: "12px", width: "12px" }} />
 													{cart.date}
-												</CartDate>
-											</CartRight>
-										</CartContent>
-									</CartCard>
+												</div>
+											</div>
+										</div>
+									</Card>
 								))}
-							</CartsList>
-						</Section>
+							</div>
+						</div>
 					)}
 
-					<Section>
-						<SectionTitle>
+					<div>
+						<h2 className="text-lg font-semibold mb-3 text-foreground">
 							Compras finalizadas ({completedCarts.length})
-						</SectionTitle>
-						<CartsList>
+						</h2>
+						<div className="flex flex-col gap-3">
 							{completedCarts.map((cart) => (
-								<CompletedCartCard
+								<Card
 									key={cart.id}
+									className="p-4 cursor-pointer opacity-80"
 									onClick={() => navigate(`/cart/${cart.id}`)}
 								>
-									<CartContent>
-										<CartLeft>
-											<CompletedCartIcon>
+									<div className="flex items-center justify-between">
+										<div className="flex items-center gap-3">
+											<div className="h-12 w-12 bg-success/10 rounded-xl flex items-center justify-center">
 												<ShoppingCart
 													style={{
 														height: "24px",
@@ -140,30 +140,34 @@ export function CartsOverview() {
 														color: "hsl(var(--success))",
 													}}
 												/>
-											</CompletedCartIcon>
-											<CartInfo>
-												<CartName>{cart.name}</CartName>
-												<CartStatus>
+											</div>
+											<div>
+												<h3 className="font-medium text-foreground">
+													{cart.name}
+												</h3>
+												<p className="text-sm text-muted-foreground">
 													{cart.itemCount} itens • Finalizada
-												</CartStatus>
-											</CartInfo>
-										</CartLeft>
-										<CartRight>
-											<CartTotal>${cart.total.toFixed(2)}</CartTotal>
-											<CartDate>
+												</p>
+											</div>
+										</div>
+										<div className="text-right">
+											<p className="font-semibold text-foreground">
+												${cart.total.toFixed(2)}
+											</p>
+											<div className="flex items-center gap-1 text-xs text-muted-foreground">
 												<Calendar style={{ height: "12px", width: "12px" }} />
 												{cart.date}
-											</CartDate>
-										</CartRight>
-									</CartContent>
-								</CompletedCartCard>
+											</div>
+										</div>
+									</div>
+								</Card>
 							))}
-						</CartsList>
-					</Section>
+						</div>
+					</div>
 
 					{filteredCarts.length === 0 && (
-						<EmptyState>
-							<EmptyStateIcon>
+						<div className="text-center py-12">
+							<div className="h-20 w-20 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
 								<ShoppingCart
 									style={{
 										height: "40px",
@@ -171,185 +175,32 @@ export function CartsOverview() {
 										color: "hsl(var(--muted-foreground))",
 									}}
 								/>
-							</EmptyStateIcon>
-							<EmptyStateTitle>
+							</div>
+							<h3 className="text-lg font-medium text-foreground mb-2">
 								{searchTerm ? "No carts found" : "No shopping carts yet"}
-							</EmptyStateTitle>
-							<EmptyStateText>
+							</h3>
+							<p className="text-muted-foreground mb-6">
 								{searchTerm
 									? `No carts match "${searchTerm}"`
 									: "Create your first shopping cart to get started"}
-							</EmptyStateText>
+							</p>
 							<Button
 								onClick={() => navigate("/create-cart")}
 								variant="primary"
 							>
 								<Plus
-									style={{ height: "16px", width: "16px", marginRight: "8px" }}
+									style={{
+										height: "16px",
+										width: "16px",
+										marginRight: "8px",
+									}}
 								/>
 								Create Your First Cart
 							</Button>
-						</EmptyState>
+						</div>
 					)}
-				</Content>
+				</div>
 			</div>
-		</Container>
+		</div>
 	);
 }
-
-const Container = styled.div`
-	min-height: 100vh;
-	background: ${({ theme }) => theme.colors.background};
-	padding-bottom: 80px;
-`;
-
-const Header = styled.div`
-	position: sticky;
-	top: 0;
-	background: ${({ theme }) => theme.colors.background};
-	border-bottom: 1px solid ${({ theme }) => theme.colors.border};
-	z-index: 10;
-`;
-
-const HeaderContent = styled.div`
-	padding: 16px;
-`;
-
-const HeaderTop = styled.div`
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	margin-bottom: 16px;
-`;
-
-const Title = styled.h1`
-	font-size: 1.5rem;
-	font-weight: 700;
-	color: ${({ theme }) => theme.colors.foreground};
-`;
-
-const SearchContainer = styled.div`
-	position: relative;
-`;
-
-const Content = styled.div`
-	padding: 16px;
-	display: flex;
-	flex-direction: column;
-	gap: 24px;
-`;
-
-const Section = styled.div``;
-
-const SectionTitle = styled.h2`
-	font-size: 1.125rem;
-	font-weight: 600;
-	margin-bottom: 12px;
-	color: ${({ theme }) => theme.colors.foreground};
-`;
-
-const CartsList = styled.div`
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
-`;
-
-const CartCard = styled(Card)`
-	padding: 16px;
-	cursor: pointer;
-`;
-
-const CompletedCartCard = styled(Card)`
-	padding: 16px;
-	cursor: pointer;
-	opacity: 0.8;
-`;
-
-const CartContent = styled.div`
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-`;
-
-const CartLeft = styled.div`
-	display: flex;
-	align-items: center;
-	gap: 12px;
-`;
-
-const ActiveCartIcon = styled.div`
-	height: 48px;
-	width: 48px;
-	background: ${({ theme }) => theme.colors.primary}10;
-	border-radius: ${({ theme }) => theme.radius};
-	display: flex;
-	align-items: center;
-	justify-content: center;
-`;
-
-const CompletedCartIcon = styled.div`
-	height: 48px;
-	width: 48px;
-	background: ${({ theme }) => theme.colors.success}10;
-	border-radius: ${({ theme }) => theme.radius};
-	display: flex;
-	align-items: center;
-	justify-content: center;
-`;
-
-const CartInfo = styled.div``;
-
-const CartName = styled.h3`
-	font-weight: 500;
-	color: ${({ theme }) => theme.colors.foreground};
-`;
-
-const CartStatus = styled.p`
-	font-size: 0.875rem;
-	color: ${({ theme }) => theme.colors.mutedForeground};
-`;
-
-const CartRight = styled.div`
-	text-align: right;
-`;
-
-const CartTotal = styled.p`
-	font-weight: 600;
-	color: ${({ theme }) => theme.colors.foreground};
-`;
-
-const CartDate = styled.div`
-	display: flex;
-	align-items: center;
-	gap: 4px;
-	font-size: 0.75rem;
-	color: ${({ theme }) => theme.colors.mutedForeground};
-`;
-
-const EmptyState = styled.div`
-	text-align: center;
-	padding: 48px 0;
-`;
-
-const EmptyStateIcon = styled.div`
-	height: 80px;
-	width: 80px;
-	background: ${({ theme }) => theme.colors.muted};
-	border-radius: 50%;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	margin: 0 auto 16px;
-`;
-
-const EmptyStateTitle = styled.h3`
-	font-size: 1.125rem;
-	font-weight: 500;
-	color: ${({ theme }) => theme.colors.foreground};
-	margin-bottom: 8px;
-`;
-
-const EmptyStateText = styled.p`
-	color: ${({ theme }) => theme.colors.mutedForeground};
-	margin-bottom: 24px;
-`;

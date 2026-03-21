@@ -1,7 +1,48 @@
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+@import "tailwindcss";
+
+@theme {
+  --color-background: hsl(35 20% 98%);
+  --color-foreground: hsl(140 15% 15%);
+  --color-card: hsl(0 0% 100%);
+  --color-card-foreground: hsl(140 15% 15%);
+  --color-popover: hsl(0 0% 100%);
+  --color-popover-foreground: hsl(140 15% 15%);
+  --color-primary: hsl(140 25% 52%);
+  --color-primary-foreground: hsl(0 0% 100%);
+  --color-primary-light: hsl(140 30% 75%);
+  --color-primary-dark: hsl(140 25% 35%);
+  --color-secondary: hsl(35 25% 95%);
+  --color-secondary-foreground: hsl(140 20% 25%);
+  --color-muted: hsl(140 10% 95%);
+  --color-muted-foreground: hsl(140 8% 50%);
+  --color-accent: hsl(140 20% 92%);
+  --color-accent-foreground: hsl(140 25% 25%);
+  --color-destructive: hsl(0 75% 60%);
+  --color-destructive-foreground: hsl(0 0% 100%);
+  --color-success: hsl(140 50% 45%);
+  --color-success-foreground: hsl(0 0% 100%);
+  --color-warning: hsl(45 95% 60%);
+  --color-warning-foreground: hsl(140 15% 15%);
+  --color-border: hsl(140 15% 88%);
+  --color-input: hsl(140 15% 95%);
+  --color-ring: hsl(140 25% 52%);
+
+  --shadow-soft: 0 2px 8px -2px hsl(140 25% 52% / 0.1);
+  --shadow-card: 0 4px 12px -4px hsl(140 25% 52% / 0.15);
+  --shadow-glow: 0 0 20px hsl(140 25% 52% / 0.2);
+}
+
+:root {
+  /* Short-name aliases used in inline styles and Recharts stroke props */
+  --primary: hsl(140 25% 52%);
+  --muted-foreground: hsl(140 8% 50%);
+  --border: hsl(140 15% 88%);
+  --success: hsl(140 50% 45%);
+
+  /* Gradients */
+  --gradient-primary: linear-gradient(135deg, hsl(140 25% 52%), hsl(140 30% 75%));
+  --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(140 10% 95%) 100%);
+  --gradient-success: linear-gradient(135deg, hsl(140 50% 45%), hsl(140 40% 55%));
 }
 
 body {
@@ -10,15 +51,21 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: hsl(35, 20%, 98%);
-  color: hsl(140, 15%, 15%);
+  background-color: hsl(35 20% 98%);
+  color: hsl(140 15% 15%);
 }
 
 #root {
-  min-height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
-/* Animations */
+html, body {
+  height: 100dvh;
+  overflow: hidden;
+}
 
 @keyframes fadeIn {
   from {

@@ -1,40 +1,61 @@
-import styled from 'styled-components';
+import { forwardRef, type HTMLAttributes } from 'react';
+import { cn } from '@/lib/utils';
 
-export const Card = styled.div`
-  background: ${({ theme }) => theme.colors.card};
-  border-radius: ${({ theme }) => theme.radius};
-  box-shadow: ${({ theme }) => theme.shadows.card};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  transition: ${({ theme }) => theme.transitions.smooth};
-  
-  &:hover {
-    box-shadow: ${({ theme }) => theme.shadows.glow};
-    transform: translateY(-2px);
-  }
-`;
+export const Card = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
+  ({ className, ...props }, ref) => (
+    <div
+      ref={ref}
+      className={cn(
+        'bg-card rounded-xl shadow-card border border-border',
+        'transition-all duration-300',
+        'hover:shadow-glow hover:-translate-y-0.5',
+        className,
+      )}
+      {...props}
+    />
+  )
+);
+Card.displayName = 'Card';
 
-export const CardHeader = styled.div`
-  padding: 1.5rem 1.5rem 0;
-`;
+export const CardHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
+  ({ className, ...props }, ref) => (
+    <div ref={ref} className={cn('pt-6 px-6', className)} {...props} />
+  )
+);
+CardHeader.displayName = 'CardHeader';
 
-export const CardContent = styled.div`
-  padding: 1.5rem;
-`;
+export const CardContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
+  ({ className, ...props }, ref) => (
+    <div ref={ref} className={cn('p-6', className)} {...props} />
+  )
+);
+CardContent.displayName = 'CardContent';
 
-export const CardFooter = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 0 1.5rem 1.5rem;
-`;
+export const CardFooter = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
+  ({ className, ...props }, ref) => (
+    <div ref={ref} className={cn('flex items-center px-6 pb-6', className)} {...props} />
+  )
+);
+CardFooter.displayName = 'CardFooter';
 
-export const CardTitle = styled.h3`
-  font-size: 1.5rem;
-  font-weight: 600;
-  line-height: 1;
-  color: ${({ theme }) => theme.colors.cardForeground};
-`;
+export const CardTitle = forwardRef<HTMLHeadingElement, HTMLAttributes<HTMLHeadingElement>>(
+  ({ className, ...props }, ref) => (
+    <h3
+      ref={ref}
+      className={cn('text-2xl font-semibold leading-none text-card-foreground', className)}
+      {...props}
+    />
+  )
+);
+CardTitle.displayName = 'CardTitle';
 
-export const CardDescription = styled.p`
-  font-size: 0.875rem;
-  color: ${({ theme }) => theme.colors.mutedForeground};
-`;
+export const CardDescription = forwardRef<HTMLParagraphElement, HTMLAttributes<HTMLParagraphElement>>(
+  ({ className, ...props }, ref) => (
+    <p
+      ref={ref}
+      className={cn('text-sm text-muted-foreground', className)}
+      {...props}
+    />
+  )
+);
+CardDescription.displayName = 'CardDescription';

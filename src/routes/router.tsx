@@ -4,9 +4,9 @@ import BottomNavigation from "../components/BottomNavigation";
 
 export function Router() {
 	const location = useLocation();
-	const showBottomNav = !["/create-cart", "/add-product"].includes(
-		location.pathname
-	);
+	const showBottomNav =
+		!location.pathname.startsWith("/create-cart") &&
+		!location.pathname.startsWith("/add-product");
 
 	return (
 		<>

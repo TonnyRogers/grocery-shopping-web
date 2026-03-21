@@ -5,21 +5,6 @@ import { Input, Label } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
 import { useNavigate } from "react-router-dom";
 import { toast } from "@/hooks/use-toast";
-import {
-	Container,
-	Header,
-	CartIconWrapper,
-	Content,
-	DateInputWrapper,
-	FormContainer,
-	FormField,
-	HeaderContent,
-	IconContainer,
-	QuickSelectGrid,
-	QuickSelectSection,
-	SectionTitle,
-	Title,
-} from "./styles";
 import useShoppingCartContext from "@/hooks/use-shopping-cart-context";
 
 function generateId() {
@@ -77,96 +62,91 @@ export function CreateCart() {
 	];
 
 	return (
-		<Container>
+		<div className="flex flex-col bg-background" style={{ height: "100dvh" }}>
 			{/* Header */}
-			<Header>
-				<HeaderContent>
+			<div className="shrink-0 bg-background border-b border-border">
+				<div className="flex items-center gap-4 p-4">
 					<Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
 						<ArrowLeft className="h-4 w-4" />
 					</Button>
-					<Title>Novo carrinho 🛒</Title>
-				</HeaderContent>
-			</Header>
-
-			<Content>
-				{/* Cart Icon */}
-				<div
-					style={{
-						display: "flex",
-						flexDirection: "column",
-						overflow: "scroll",
-						height: "65vh",
-						padding: "4px",
-					}}
-				>
-					<IconContainer>
-						<CartIconWrapper>
-							<ShoppingCart className="h-10 w-10" />
-						</CartIconWrapper>
-					</IconContainer>
-
-					{/* Cart Name Input */}
-					<Card style={{ padding: "1.5rem" }}>
-						<FormContainer>
-							<FormField>
-								<Label htmlFor="cartName">Nome do carrinho</Label>
-								<Input
-									id="cartName"
-									value={cartName}
-									onChange={(e) => setCartName(e.target.value)}
-									placeholder="Enter cart name..."
-								/>
-							</FormField>
-
-							<FormField>
-								<Label htmlFor="cartDate">Data da compra</Label>
-								<DateInputWrapper>
-									<Calendar className="calendar-icon" />
-									<Input
-										id="cartDate"
-										type="date"
-										value={selectedDate}
-										onChange={(e) => setSelectedDate(e.target.value)}
-										style={{ paddingLeft: "2.5rem" }}
-									/>
-								</DateInputWrapper>
-							</FormField>
-						</FormContainer>
-					</Card>
-
-					{/* Quick Cart Names */}
-					<QuickSelectSection>
-						<SectionTitle>Lista Básica</SectionTitle>
-						<QuickSelectGrid>
-							{quickCartNames.map((name) => (
-								<Button
-									key={name}
-									variant="outline"
-									onClick={() => setCartName(name)}
-									style={{ height: "3rem", justifyContent: "flex-start" }}
-								>
-									{name}
-								</Button>
-							))}
-						</QuickSelectGrid>
-					</QuickSelectSection>
+					<h1 className="text-xl font-semibold text-foreground">
+						Novo carrinho 🛒
+					</h1>
 				</div>
-				{/* Create Button */}
-				<Card style={{ padding: "1rem" }}>
-					<Button
-						variant="primary"
-						onClick={handleCreateCart}
-						disabled={!cartName.trim()}
-						style={{
-							width: "100%",
-							height: "3rem",
-							fontSize: "1.125rem",
-						}}
+			</div>
+
+			{/* Scrollable content */}
+			<div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-4">
+				{/* Cart Icon */}
+				<div className="flex justify-center mb-2">
+					<div
+						className="h-20 w-20 rounded-full flex items-center justify-center text-white shadow-glow"
+						style={{ background: "var(--gradient-primary)" }}
 					>
-						Criar carrinho de compras
-					</Button>
+						<ShoppingCart className="h-10 w-10" />
+					</div>
+				</div>
+
+				{/* Cart Name Input */}
+				<Card style={{ padding: "1.5rem" }}>
+					<div className="flex flex-col gap-4">
+						<div className="flex flex-col gap-2">
+							<Label htmlFor="cartName">Nome do carrinho</Label>
+							<Input
+								id="cartName"
+								value={cartName}
+								onChange={(e) => setCartName(e.target.value)}
+								placeholder="Enter cart name..."
+							/>
+						</div>
+
+						<div className="flex flex-col gap-2">
+							<Label htmlFor="cartDate">Data da compra</Label>
+							<div className="relative">
+								<Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+								<Input
+									id="cartDate"
+									type="date"
+									value={selectedDate}
+									onChange={(e) => setSelectedDate(e.target.value)}
+									style={{ paddingLeft: "2.5rem" }}
+								/>
+							</div>
+						</div>
+					</div>
 				</Card>
-			</Content>
-		</Container>
+
+				{/* Quick Cart Names */}
+				<div>
+					<h3 className="text-lg font-medium mb-3 text-foreground">
+						Lista Básica
+					</h3>
+					<div className="flex flex-col gap-2">
+						{quickCartNames.map((name) => (
+							<Button
+								key={name}
+								variant="outline"
+								onClick={() => setCartName(name)}
+								className="h-12 justify-start"
+							>
+								{name}
+							</Button>
+						))}
+					</div>
+				</div>
+			</div>
+
+			{/* Create Button - pinned at bottom */}
+			<div className="shrink-0 px-4 pb-4 pt-2 bg-background border-t border-border">
+				<Button
+					variant="primary"
+					onClick={handleCreateCart}
+					disabled={!cartName.trim()}
+					className="w-full h-12 text-lg"
+				>
+					Criar carrinho de compras
+				</Button>
+			</div>
+		</div>
 	);
 }

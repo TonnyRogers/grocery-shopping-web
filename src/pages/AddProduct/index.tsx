@@ -5,7 +5,6 @@ import { Input, Label } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "@/hooks/use-toast";
-import styled from "styled-components";
 import useShoppingCartContext from "@/hooks/use-shopping-cart-context";
 
 function generateId() {
@@ -94,44 +93,41 @@ export function AddProduct() {
 	};
 
 	return (
-		<Container>
-			<Header>
-				<HeaderContent>
+		<div className="flex flex-col bg-background" style={{ height: "100dvh" }}>
+			<div className="shrink-0 bg-background border-b border-border">
+				<div className="flex items-center gap-4 p-4">
 					<Button
 						variant="ghost"
 						size="sm"
 						onClick={() => navigate(-1)}
-						style={{ height: "32px", width: "32px", padding: 0 }}
+						className="h-8 w-8 p-0"
 					>
-						<ArrowLeft style={{ height: "16px", width: "16px" }} />
+						<ArrowLeft className="h-4 w-4" />
 					</Button>
-					<Title>Adc Produtos 🛍️</Title>
-				</HeaderContent>
-			</Header>
+					<h1 className="text-xl font-semibold text-foreground">
+						Adc Produtos 🛍️
+					</h1>
+				</div>
+			</div>
 
-			<Content>
-				<div
-					style={{
-						display: "flex",
-						flexDirection: "column",
-						overflow: "scroll",
-						height: "62vh",
-						padding: "4px",
-					}}
-				>
-					<ProductIconContainer>
-						<ProductIcon>
+			{/* Scrollable content */}
+			<div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-4">
+					<div className="flex justify-center mb-2">
+						<div
+							className="h-20 w-20 rounded-full flex items-center justify-center shadow-glow"
+							style={{ background: "var(--gradient-primary)" }}
+						>
 							<Package
 								style={{ height: "40px", width: "40px", color: "white" }}
 							/>
-						</ProductIcon>
-					</ProductIconContainer>
+						</div>
+					</div>
 
 					<Card style={{ padding: "24px" }}>
-						<FormContainer>
-							<FormField>
+						<div className="flex flex-col gap-6">
+							<div className="flex flex-col gap-2">
 								<Label htmlFor="productName">Nome</Label>
-								<InputContainer>
+								<div className="relative">
 									<Package
 										style={{
 											position: "absolute",
@@ -150,13 +146,13 @@ export function AddProduct() {
 										placeholder="Enter product name..."
 										style={{ paddingLeft: "40px" }}
 									/>
-								</InputContainer>
-							</FormField>
+								</div>
+							</div>
 
-							<FormRow>
-								<FormField>
+							<div className="grid grid-cols-2 gap-4">
+								<div className="flex flex-col gap-2">
 									<Label htmlFor="quantity">Quantidade</Label>
-									<InputContainer>
+									<div className="relative">
 										<Hash
 											style={{
 												position: "absolute",
@@ -177,12 +173,12 @@ export function AddProduct() {
 											placeholder="1"
 											style={{ paddingLeft: "40px" }}
 										/>
-									</InputContainer>
-								</FormField>
+									</div>
+								</div>
 
-								<FormField>
+								<div className="flex flex-col gap-2">
 									<Label htmlFor="price">Preço ($)</Label>
-									<InputContainer>
+									<div className="relative">
 										<DollarSign
 											style={{
 												position: "absolute",
@@ -204,42 +200,46 @@ export function AddProduct() {
 											placeholder="0.00"
 											style={{ paddingLeft: "40px" }}
 										/>
-									</InputContainer>
-								</FormField>
-							</FormRow>
+									</div>
+								</div>
+							</div>
 
 							{quantity && price && (
-								<TotalPreview>
-									<TotalPreviewContent>
-										<TotalLabel>Custo total:</TotalLabel>
-										<TotalValue>
+								<div className="bg-muted/50 rounded-xl p-4">
+									<div className="flex justify-between items-center">
+										<span className="text-sm text-muted-foreground">
+											Custo total:
+										</span>
+										<span className="text-lg font-semibold text-foreground">
 											$
 											{(
 												parseInt(quantity || "0") * parseFloat(price || "0")
 											).toFixed(2)}
-										</TotalValue>
-									</TotalPreviewContent>
-								</TotalPreview>
+										</span>
+									</div>
+								</div>
 							)}
-						</FormContainer>
+						</div>
 					</Card>
 
-					<QuickAddSection>
-						<SectionTitle>Lista Rápida</SectionTitle>
-						<QuickProductsList>
+					<div className="mt-2">
+						<h3 className="text-lg font-medium mb-3 text-foreground">
+							Lista Rápida
+						</h3>
+						<div className="flex flex-col gap-2">
 							{quickProducts.map((product) => (
-								<QuickProductButton
+								<Button
 									key={product.name}
 									variant="outline"
 									onClick={() => fillQuickProduct(product)}
+									className="h-12 justify-between bg-card hover:bg-accent"
 								>
 									<span>{product.name}</span>
-									<QuickProductPrice>${product.price}</QuickProductPrice>
-								</QuickProductButton>
+									<span className="text-muted-foreground">${product.price}</span>
+								</Button>
 							))}
-						</QuickProductsList>
-					</QuickAddSection>
-				</div>
+						</div>
+					</div>
 
 				<Card style={{ padding: "16px" }}>
 					<Button
@@ -255,135 +255,7 @@ export function AddProduct() {
 						Adc ao Carrinho
 					</Button>
 				</Card>
-			</Content>
-		</Container>
+			</div>
+		</div>
 	);
 }
-
-const Container = styled.div`
-	min-height: 100vh;
-	background: ${({ theme }) => theme.colors.background};
-`;
-
-const Header = styled.div`
-	position: sticky;
-	top: 0;
-	background: ${({ theme }) => theme.colors.background};
-	border-bottom: 1px solid ${({ theme }) => theme.colors.border};
-	z-index: 10;
-`;
-
-const HeaderContent = styled.div`
-	display: flex;
-	align-items: center;
-	gap: 16px;
-	padding: 16px;
-`;
-
-const Title = styled.h1`
-	font-size: 1.25rem;
-	font-weight: 600;
-	color: ${({ theme }) => theme.colors.foreground};
-`;
-
-const Content = styled.div`
-	padding: 16px;
-	display: flex;
-	flex-direction: column;
-	gap: 24px;
-`;
-
-const ProductIconContainer = styled.div`
-	display: flex;
-	justify-content: center;
-	margin-bottom: 8px;
-`;
-
-const ProductIcon = styled.div`
-	height: 80px;
-	width: 80px;
-	background: ${({ theme }) => theme.gradients.primary};
-	border-radius: 50%;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	box-shadow: ${({ theme }) => theme.shadows.glow};
-`;
-
-const FormContainer = styled.div`
-	display: flex;
-	flex-direction: column;
-	gap: 24px;
-`;
-
-const FormField = styled.div`
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-`;
-
-const InputContainer = styled.div`
-	position: relative;
-`;
-
-const FormRow = styled.div`
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 16px;
-`;
-
-const TotalPreview = styled.div`
-	background: ${({ theme }) => theme.colors.muted}80;
-	border-radius: ${({ theme }) => theme.radius};
-	padding: 16px;
-`;
-
-const TotalPreviewContent = styled.div`
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-`;
-
-const TotalLabel = styled.span`
-	font-size: 0.875rem;
-	color: ${({ theme }) => theme.colors.mutedForeground};
-`;
-
-const TotalValue = styled.span`
-	font-size: 1.125rem;
-	font-weight: 600;
-	color: ${({ theme }) => theme.colors.foreground};
-`;
-
-const QuickAddSection = styled.div`
-	margin-top: 8px;
-`;
-
-const SectionTitle = styled.h3`
-	font-size: 1.125rem;
-	font-weight: 500;
-	margin-bottom: 12px;
-	color: ${({ theme }) => theme.colors.foreground};
-`;
-
-const QuickProductsList = styled.div`
-	display: grid;
-	grid-template-columns: 1fr;
-	gap: 8px;
-`;
-
-const QuickProductButton = styled(Button)`
-	height: 48px;
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	background: ${({ theme }) => theme.colors.card};
-
-	&:hover {
-		background: ${({ theme }) => theme.colors.accent};
-	}
-`;
-
-const QuickProductPrice = styled.span`
-	color: ${({ theme }) => theme.colors.mutedForeground};
-`;

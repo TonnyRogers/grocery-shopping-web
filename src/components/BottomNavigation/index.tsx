@@ -1,13 +1,7 @@
 import { Home, Plus, BarChart3, ShoppingCart } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
-import {
-	Container,
-	NavButton,
-	NavGrid,
-	NavLabel,
-	SpecialButtonContainer,
-} from "./styles";
 import { Button } from "../ui/Button";
+import { cn } from "@/lib/utils";
 
 const BottomNavigation = () => {
 	const navigate = useNavigate();
@@ -28,44 +22,48 @@ const BottomNavigation = () => {
 	};
 
 	return (
-		<Container>
-			<NavGrid>
+		<div
+			className="fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50"
+			style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+		>
+			<div className="grid grid-cols-4 h-16">
 				{navItems.map((item) => {
 					const Icon = item.icon;
 					const active = isActive(item.path);
 
 					if (item.special) {
 						return (
-							<SpecialButtonContainer key={item.path}>
+							<div key={item.path} className="flex justify-center items-center">
 								<Button
 									variant="primary"
 									onClick={() => navigate(item.path)}
-									style={{
-										height: "3rem",
-										width: "3rem",
-										borderRadius: "50%",
-										boxShadow: "0 4px 12px -4px rgba(0,0,0,0.25)",
-									}}
+									className="h-12 w-12 rounded-full p-0 shadow-card"
 								>
 									<Icon className="h-6 w-6" />
 								</Button>
-							</SpecialButtonContainer>
+							</div>
 						);
 					}
 
 					return (
-						<NavButton
+						<button
 							key={item.path}
 							onClick={() => navigate(item.path)}
-							$active={active}
+							className={cn(
+								"flex flex-col items-center justify-center gap-1 border-0 cursor-pointer transition-all duration-300",
+								active
+									? "text-primary bg-primary/5"
+									: "text-muted-foreground bg-transparent",
+								"hover:text-foreground",
+							)}
 						>
 							<Icon className="h-5 w-5" />
-							<NavLabel>{item.label}</NavLabel>
-						</NavButton>
+							<span className="text-xs">{item.label}</span>
+						</button>
 					);
 				})}
-			</NavGrid>
-		</Container>
+			</div>
+		</div>
 	);
 };
 

@@ -1,100 +1,46 @@
-import styled, { css } from 'styled-components';
-import { type Theme } from '../../theme/theme';
+import { forwardRef, type ButtonHTMLAttributes } from 'react';
+import { cn } from '@/lib/utils';
 
-interface ButtonProps {
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'default' | 'outline' | 'ghost' | 'primary';
   size?: 'sm' | 'default' | 'lg';
-  disabled?: boolean;
 }
 
-const getVariantStyles = (variant: string = 'default', theme: Theme) => {
-  switch (variant) {
-    case 'primary':
-      return css`
-        background: ${theme.gradients.primary};
-        color: ${theme.colors.primaryForeground};
-        box-shadow: ${theme.shadows.soft};
-        
-        &:hover {
-          box-shadow: ${theme.shadows.glow};
-          transform: scale(1.05);
-        }
-      `;
-    case 'outline':
-      return css`
-        background: transparent;
-        color: ${theme.colors.foreground};
-        border: 1px solid ${theme.colors.border};
-        
-        &:hover {
-          background: ${theme.colors.accent};
-        }
-      `;
-    case 'ghost':
-      return css`
-        background: transparent;
-        color: ${theme.colors.foreground};
-        
-        &:hover {
-          background: ${theme.colors.accent};
-        }
-      `;
-    default:
-      return css`
-        background: ${theme.colors.primary};
-        color: ${theme.colors.primaryForeground};
-        
-        &:hover {
-          background: ${theme.colors.primaryDark};
-        }
-      `;
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ variant = 'default', size = 'default', className, ...props }, ref) => {
+    return (
+      <button
+        ref={ref}
+        className={cn(
+          'inline-flex items-center justify-center rounded-xl font-medium border-0 cursor-pointer',
+          'transition-all duration-300 [transition-timing-function:cubic-bezier(0.68,-0.55,0.265,1.55)]',
+          'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none',
+          'focus:outline-none focus:ring-2 focus:ring-ring',
+          variant === 'primary' && [
+            'text-white [background:var(--gradient-primary)] shadow-soft',
+            'hover:shadow-glow hover:scale-105',
+          ],
+          variant === 'outline' && [
+            'bg-transparent text-foreground border border-border',
+            'hover:bg-accent',
+          ],
+          variant === 'ghost' && [
+            'bg-transparent text-foreground',
+            'hover:bg-accent',
+          ],
+          (variant === 'default' || !variant) && [
+            'bg-primary text-primary-foreground',
+            'hover:bg-primary-dark',
+          ],
+          size === 'sm' && 'h-8 px-3 text-sm',
+          size === 'lg' && 'h-12 px-8 text-base',
+          (size === 'default' || !size) && 'h-10 px-4 text-sm',
+          className,
+        )}
+        {...props}
+      />
+    );
   }
-};
+);
 
-const getSizeStyles = (size: string = 'default') => {
-  switch (size) {
-    case 'sm':
-      return css`
-        height: 2rem;
-        padding: 0 0.75rem;
-        font-size: 0.875rem;
-      `;
-    case 'lg':
-      return css`
-        height: 3rem;
-        padding: 0 2rem;
-        font-size: 1rem;
-      `;
-    default:
-      return css`
-        height: 2.5rem;
-        padding: 0 1rem;
-        font-size: 0.875rem;
-      `;
-  }
-};
-
-export const Button = styled.button<ButtonProps>`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: ${({ theme }) => theme.radius};
-  font-weight: 500;
-  border: none;
-  cursor: pointer;
-  transition: ${({ theme }) => theme.transitions.bounce};
-  
-  ${({ variant, theme }) => getVariantStyles(variant, theme)}
-  ${({ size }) => getSizeStyles(size)}
-  
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    pointer-events: none;
-  }
-  
-  &:focus {
-    outline: none;
-    box-shadow: 0 0 0 2px ${({ theme }) => theme.colors.ring};
-  }
-`;
+Button.displayName = 'Button';
