@@ -53,6 +53,24 @@ body {
   -moz-osx-font-smoothing: grayscale;
   background-color: hsl(35 20% 98%);
   color: hsl(140 15% 15%);
+  /* Prevent text size adjustment on orientation change */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Remove grey tap highlight on iOS */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Eliminate 300ms tap delay on interactive elements */
+button, a, [role="button"], label {
+  touch-action: manipulation;
+}
+
+/* Safety net: prevent iOS Safari auto-zoom on any input focus (font-size must be >= 16px) */
+input, textarea, select {
+  font-size: max(1rem, 16px);
 }
 
 #root {
