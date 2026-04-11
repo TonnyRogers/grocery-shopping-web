@@ -102,14 +102,14 @@ export function CreateCart() {
 
 						<div className="flex flex-col gap-2">
 							<Label htmlFor="cartDate">Data da compra</Label>
-							<div className="relative">
+							<div className="relative w-full">
 								<Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
 								<Input
 									id="cartDate"
 									type="date"
 									value={selectedDate}
 									onChange={(e) => setSelectedDate(e.target.value)}
-									style={{ paddingLeft: "2.5rem" }}
+									className="pl-8 w-full"
 								/>
 							</div>
 						</div>
