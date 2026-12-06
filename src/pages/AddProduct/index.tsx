@@ -5,19 +5,15 @@ import { Input, Label } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "@/hooks/use-toast";
-import useShoppingCartContext from "@/hooks/use-shopping-cart-context";
-
-function generateId() {
-	return `${Date.now().toString().slice(9, 13)}`;
-}
+import { useAddProduct } from "@/hooks/api/use-carts";
 
 export function AddProduct() {
 	const navigate = useNavigate();
-	const { cartId } = useParams();
+	const { cartId = "" } = useParams();
 	const [productName, setProductName] = useState("");
 	const [quantity, setQuantity] = useState("1");
 	const [price, setPrice] = useState("");
-	const { items, addProduct, edit } = useShoppingCartContext();
+	const addProduct = useAddProduct(cartId);
 
 	const handleAddProduct = () => {
 		if (!cartId) return;
@@ -30,10 +26,10 @@ export function AddProduct() {
 			return;
 		}
 
-		const numQuantity = parseInt(quantity);
-		const numPrice = parseFloat(price);
+		const numQuantity = Number(quantity);
+		const numPrice = Number(price);
 
-		if (numQuantity <= 0 || numPrice <= 0) {
+		if (!(numQuantity > 0) || !(numPrice > 0)) {
 			toast({
 				title: "Invalid values",
 				description: "Quantity and price must be greater than zero.",
@@ -42,40 +38,19 @@ export function AddProduct() {
 			return;
 		}
 
-		const productId = generateId();
-
-		addProduct(cartId, {
-			id: productId,
-			completed: false,
-			name: productName,
-			price: numPrice,
-			quantity: numQuantity,
-		});
-
-		// Simulate adding product
-		toast({
-			title: "Product added!",
-			description: `${productName} has been added to your cart.`,
-		});
-
-		// Reset form
-		setProductName("");
-		setQuantity("1");
-		setPrice("");
-
-		edit(cartId, {
-			itemCount:
-				Number(items.find((cartItem) => cartItem.id === cartId)?.itemCount) +
-				numQuantity,
-			total:
-				Number(items.find((cartItem) => cartItem.id === cartId)?.total) +
-				numQuantity * numPrice,
-		});
-
-		// Navigate back or stay for more items
-		setTimeout(() => {
-			navigate(-1);
-		}, 1000);
+		// total e itemCount do carrinho são recalculados pelo backend.
+		addProduct.mutate(
+			{ name: productName.trim(), price: numPrice, quantity: numQuantity },
+			{
+				onSuccess: () => {
+					toast({
+						title: "Product added!",
+						description: `${productName} has been added to your cart.`,
+					});
+					navigate(-1);
+				},
+			},
+		);
 	};
 
 	const quickProducts = [
@@ -213,7 +188,7 @@ export function AddProduct() {
 										<span className="text-lg font-semibold text-foreground">
 											$
 											{(
-												parseInt(quantity || "0") * parseFloat(price || "0")
+												Number(quantity || "0") * Number(price || "0")
 											).toFixed(2)}
 										</span>
 									</div>
@@ -250,9 +225,9 @@ export function AddProduct() {
 							height: "48px",
 							fontSize: "1.125rem",
 						}}
-						disabled={!productName.trim() || !quantity || !price}
+						disabled={!productName.trim() || !quantity || !price || addProduct.isPending}
 					>
-						Adc ao Carrinho
+						{addProduct.isPending ? "Adicionando..." : "Adc ao Carrinho"}
 					</Button>
 				</Card>
 			</div>

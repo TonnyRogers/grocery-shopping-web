@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import {
 	ArrowLeft,
 	Plus,
@@ -12,60 +11,77 @@ import { Card } from "@/components/ui/Card";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import useShoppingCartContext from "@/hooks/use-shopping-cart-context";
-import type { ShoppingCart as ShoppingCartType } from "@/models/shopping-cart";
-import type { Product } from "@/models/product";
+import { ErrorState, LoadingState } from "@/components/QueryState";
+import {
+	useCart,
+	useCompleteCart,
+	useRemoveProduct,
+	useUpdateProduct,
+} from "@/hooks/api/use-carts";
 
 export function CartDetails() {
 	const navigate = useNavigate();
-	const { id } = useParams();
-	const [currentCart, setCurrentCart] = useState<ShoppingCartType>();
-	const { items, removeProduct, editProduct, edit } = useShoppingCartContext();
-	const [products, setProducts] = useState<Product[]>([]);
+	const { id = "" } = useParams();
+	const cartQuery = useCart(id);
+	const updateProduct = useUpdateProduct(id);
+	const removeProduct = useRemoveProduct(id);
+	const completeCartMutation = useCompleteCart(id);
 
-	const totalAmount = currentCart?.products.reduce(
-		(sum, product) => sum + product.price * product.quantity,
-		0
-	);
-	const completedItems =
-		currentCart?.products.filter((p) => p.completed).length ?? 0;
+	const currentCart = cartQuery.data;
+	const products = currentCart?.products ?? [];
+	const isReadOnly = currentCart?.completed ?? false;
+	const completedItems = products.filter((p) => p.completed).length;
+	const progress = products.length > 0 ? (completedItems / products.length) * 100 : 0;
 
 	const toggleProductComplete = (productId: string) => {
 		const product = products.find((prod) => prod.id === productId);
-		if (!id) return;
-
-		editProduct(id, productId, { completed: !product?.completed });
+		if (!product || isReadOnly) return;
+		updateProduct.mutate({ productId, input: { completed: !product.completed } });
 	};
 
 	const deleteProduct = (productId: string) => {
-		if (!id) return;
-		removeProduct(id, productId);
-		toast({
-			title: "Item removed",
-			description: "Product has been removed from your cart.",
+		removeProduct.mutate(productId, {
+			onSuccess: () =>
+				toast({
+					title: "Item removed",
+					description: "Product has been removed from your cart.",
+				}),
 		});
 	};
 
 	const completeCart = () => {
-		if (!id) return;
-
-		edit(id, {
-			completed: true,
+		completeCartMutation.mutate(undefined, {
+			onSuccess: (cart) => {
+				toast({
+					title: "Cart completed!",
+					description: `Shopping trip for "${cart.name}" has been completed.`,
+				});
+				navigate("/");
+			},
 		});
-		toast({
-			title: "Cart completed!",
-			description: `Shopping trip for "${currentCart?.name}" has been completed.`,
-		});
-		navigate("/");
 	};
 
-	useEffect(() => {
-		const cart = items.find((cart) => cart.id === id);
-		if (cart) {
-			setCurrentCart(cart);
-			setProducts(cart.products);
-		}
-	}, [id, items]);
+	if (!currentCart) {
+		return (
+			<div className="flex flex-col bg-background" style={{ height: "100dvh" }}>
+				<div className="flex items-center gap-4 p-4 border-b border-border">
+					<Button
+						variant="ghost"
+						size="sm"
+						onClick={() => navigate(-1)}
+						className="h-8 w-8 p-0"
+					>
+						<ArrowLeft className="h-4 w-4" />
+					</Button>
+				</div>
+				{cartQuery.isError ? (
+					<ErrorState error={cartQuery.error} onRetry={() => void cartQuery.refetch()} />
+				) : (
+					<LoadingState />
+				)}
+			</div>
+		);
+	}
 
 	return (
 		<div className="flex flex-col bg-background" style={{ height: "100dvh" }}>
@@ -82,10 +98,12 @@ export function CartDetails() {
 					</Button>
 					<div className="flex-1">
 						<h1 className="text-xl font-semibold text-foreground">
-							{currentCart?.name}
+							{currentCart.name}
 						</h1>
 						<p className="text-sm text-muted-foreground">
-							{completedItems} de {products.length} itens pegos
+							{isReadOnly
+								? "Compra finalizada"
+								: `${completedItems} de ${products.length} itens pegos`}
 						</p>
 					</div>
 				</div>
@@ -104,26 +122,26 @@ export function CartDetails() {
 									Total
 								</h2>
 								<p className="text-sm text-muted-foreground">
-									{products.length} itens
+									{currentCart.itemCount} itens
 								</p>
 							</div>
 						</div>
 						<div className="text-right">
 							<p className="text-2xl font-bold text-foreground">
-								${totalAmount?.toFixed(2)}
+								${currentCart.total.toFixed(2)}
 							</p>
 							<div className="flex items-center gap-1 justify-end mt-1">
 								<div className="h-2 w-16 bg-muted rounded-full overflow-hidden">
 									<div
 										className="h-full transition-all duration-300 ease-in"
 										style={{
-											width: `${(completedItems / products.length) * 100}%`,
+											width: `${progress}%`,
 											background: "var(--gradient-primary)",
 										}}
 									/>
 								</div>
 								<span className="text-xs text-muted-foreground">
-									{Math.round((completedItems / products.length) * 100)}%
+									{Math.round(progress)}%
 								</span>
 							</div>
 						</div>
@@ -136,14 +154,16 @@ export function CartDetails() {
 				<h3 className="text-lg font-medium text-foreground">
 					Lista de Compra
 				</h3>
-				<Button
-					onClick={() => navigate(`/add-product/${id}`)}
-					size="sm"
-					variant="primary"
-				>
-					<Plus className="h-4 w-4 mr-1" />
-					Adc Item
-				</Button>
+				{!isReadOnly && (
+					<Button
+						onClick={() => navigate(`/add-product/${id}`)}
+						size="sm"
+						variant="primary"
+					>
+						<Plus className="h-4 w-4 mr-1" />
+						Adc Item
+					</Button>
+				)}
 			</div>
 
 			{/* Scrollable product list */}
@@ -159,6 +179,7 @@ export function CartDetails() {
 									variant="ghost"
 									size="sm"
 									onClick={() => toggleProductComplete(product.id)}
+									disabled={isReadOnly}
 									className={cn(
 										"h-6 w-6 p-0 rounded-full border-2 transition-all duration-300 shrink-0",
 										product.completed
@@ -186,22 +207,25 @@ export function CartDetails() {
 								</div>
 
 								<p className="font-semibold text-foreground shrink-0">
-									${(product.price * product.quantity).toFixed(2)}
+									${product.subtotal.toFixed(2)}
 								</p>
 
-								<div className="flex gap-1 shrink-0">
-									<Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-										<Edit3 className="h-4 w-4" />
-									</Button>
-									<Button
-										variant="ghost"
-										size="sm"
-										onClick={() => deleteProduct(product.id)}
-										className="h-8 w-8 p-0"
-									>
-										<Trash2 className="h-4 w-4" />
-									</Button>
-								</div>
+								{!isReadOnly && (
+									<div className="flex gap-1 shrink-0">
+										<Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+											<Edit3 className="h-4 w-4" />
+										</Button>
+										<Button
+											variant="ghost"
+											size="sm"
+											onClick={() => deleteProduct(product.id)}
+											disabled={removeProduct.isPending}
+											className="h-8 w-8 p-0"
+										>
+											<Trash2 className="h-4 w-4" />
+										</Button>
+									</div>
+								)}
 							</div>
 						</Card>
 					))}
@@ -209,27 +233,33 @@ export function CartDetails() {
 			</div>
 
 			{/* Action buttons - above bottom nav */}
-			<div className="shrink-0 px-4 pb-20 pt-2 bg-background border-t border-border">
-				<div className="grid grid-cols-2 gap-3">
-					<Button
-						variant="outline"
-						onClick={() => navigate(`/add-product/${id}`)}
-						className="h-12"
-					>
-						<Plus className="h-4 w-4 mr-2" />
-						Adc mais itens
-					</Button>
-					<Button
-						onClick={completeCart}
-						variant="primary"
-						className="h-12"
-						disabled={completedItems !== products.length}
-					>
-						<Check className="h-4 w-4 mr-2" />
-						Completar compra
-					</Button>
+			{!isReadOnly && (
+				<div className="shrink-0 px-4 pb-20 pt-2 bg-background border-t border-border">
+					<div className="grid grid-cols-2 gap-3">
+						<Button
+							variant="outline"
+							onClick={() => navigate(`/add-product/${id}`)}
+							className="h-12"
+						>
+							<Plus className="h-4 w-4 mr-2" />
+							Adc mais itens
+						</Button>
+						<Button
+							onClick={completeCart}
+							variant="primary"
+							className="h-12"
+							disabled={
+								products.length === 0 ||
+								completedItems !== products.length ||
+								completeCartMutation.isPending
+							}
+						>
+							<Check className="h-4 w-4 mr-2" />
+							Completar compra
+						</Button>
+					</div>
 				</div>
-			</div>
+			)}
 		</div>
 	);
 }

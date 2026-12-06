@@ -5,19 +5,20 @@ import { Input, Label } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
 import { useNavigate } from "react-router-dom";
 import { toast } from "@/hooks/use-toast";
-import useShoppingCartContext from "@/hooks/use-shopping-cart-context";
+import { useCreateCart } from "@/hooks/api/use-carts";
 
-function generateId() {
-	return `${Date.now().toString().slice(9, 13)}`;
+/** Data local (não UTC) no formato YYYY-MM-DD, para o input type="date". */
+function today() {
+	const now = new Date();
+	const offset = now.getTimezoneOffset() * 60_000;
+	return new Date(now.getTime() - offset).toISOString().split("T")[0];
 }
 
 export function CreateCart() {
 	const navigate = useNavigate();
 	const [cartName, setCartName] = useState("");
-	const [selectedDate, setSelectedDate] = useState(
-		new Date().toISOString().split("T")[0]
-	);
-	const { create } = useShoppingCartContext();
+	const [selectedDate, setSelectedDate] = useState(today);
+	const createCart = useCreateCart();
 
 	const handleCreateCart = () => {
 		if (!cartName.trim()) {
@@ -29,28 +30,18 @@ export function CreateCart() {
 			return;
 		}
 
-		const cartId = generateId();
-
-		create({
-			name: cartName,
-			date: selectedDate.toString(),
-			completed: false,
-			id: cartId,
-			itemCount: 0,
-			products: [],
-			total: 0,
-		});
-
-		// Simulate cart creation
-		toast({
-			title: "Cart created successfully!",
-			description: `"${cartName}" is ready for shopping.`,
-		});
-
-		// Navigate to the new cart (simulated with ID)
-		setTimeout(() => {
-			navigate(`/cart/${cartId}`);
-		}, 1000);
+		createCart.mutate(
+			{ name: cartName.trim(), date: selectedDate },
+			{
+				onSuccess: (cart) => {
+					toast({
+						title: "Cart created successfully!",
+						description: `"${cart.name}" is ready for shopping.`,
+					});
+					navigate(`/cart/${cart.id}`, { replace: true });
+				},
+			},
+		);
 	};
 
 	const quickCartNames = [
@@ -141,10 +132,10 @@ export function CreateCart() {
 				<Button
 					variant="primary"
 					onClick={handleCreateCart}
-					disabled={!cartName.trim()}
+					disabled={!cartName.trim() || !selectedDate || createCart.isPending}
 					className="w-full h-12 text-lg"
 				>
-					Criar carrinho de compras
+					{createCart.isPending ? "Criando..." : "Criar carrinho de compras"}
 				</Button>
 			</div>
 		</div>
