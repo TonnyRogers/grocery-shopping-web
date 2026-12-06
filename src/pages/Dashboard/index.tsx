@@ -1,19 +1,22 @@
-import { Plus, ShoppingCart, TrendingUp, Calendar } from "lucide-react";
+import { Plus, ShoppingCart, TrendingUp, Calendar, LogOut } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { useNavigate } from "react-router-dom";
-import useShoppingCartContext from "@/hooks/use-shopping-cart-context";
+import { ErrorState, LoadingState } from "@/components/QueryState";
+import { useCarts, useSpendingInsights } from "@/hooks/api/use-carts";
+import { useAuth } from "@/hooks/use-auth";
 
 export function Dashboard() {
 	const navigate = useNavigate();
-	const { items, pastItems } = useShoppingCartContext();
+	const { user, signOut } = useAuth();
+	const activeQuery = useCarts("active");
+	const completedQuery = useCarts("completed");
+	const insightsQuery = useSpendingInsights(2);
 
-	const totalSpentThisMonth = pastItems
-		.filter((cart) => cart.completed)
-		.reduce((sum, cart) => sum + cart.total, 0);
-
-	const activeCarts = items.filter((cart) => !cart.completed);
-	const completedCarts = items.filter((cart) => cart.completed);
+	const totalSpentThisMonth = insightsQuery.data?.currentMonthTotal ?? 0;
+	const activeCarts = activeQuery.data ?? [];
+	const completedCarts = completedQuery.data ?? [];
+	const firstName = user?.name?.split(" ")[0];
 
 	return (
 		<div className="flex flex-col bg-background h-dvh w-full">
@@ -21,14 +24,27 @@ export function Dashboard() {
 			<div className="shrink-0 px-4 pt-4 pb-4 border-b border-border">
 				<div className="flex items-center justify-between mb-4">
 					<div>
-						<h1 className="text-2xl font-bold text-foreground">Olá!👋</h1>
+						<h1 className="text-2xl font-bold text-foreground">
+							Olá{firstName ? `, ${firstName}` : ""}!👋
+						</h1>
 						<p className="text-muted-foreground text-sm">
 							Pronto para sua próxima ida às compras?
 						</p>
 					</div>
-					<div className="flex items-center gap-2 bg-primary/10 px-3 py-2 rounded-xl text-primary font-medium text-sm">
-						<TrendingUp className="h-4 w-4" />
-						<span>${totalSpentThisMonth.toFixed(2)}</span>
+					<div className="flex items-center gap-2">
+						<div className="flex items-center gap-2 bg-primary/10 px-3 py-2 rounded-xl text-primary font-medium text-sm">
+							<TrendingUp className="h-4 w-4" />
+							<span>${totalSpentThisMonth.toFixed(2)}</span>
+						</div>
+						<Button
+							variant="ghost"
+							size="sm"
+							className="h-8 w-8 p-0"
+							aria-label="Sair"
+							onClick={() => void signOut()}
+						>
+							<LogOut className="h-4 w-4" />
+						</Button>
 					</div>
 				</div>
 
@@ -54,6 +70,17 @@ export function Dashboard() {
 			</div>
 
 			<div className="flex-1 overflow-y-auto px-4 pt-4 pb-20">
+				{(activeQuery.isPending || completedQuery.isPending) && <LoadingState />}
+				{(activeQuery.isError || completedQuery.isError) && (
+					<ErrorState
+						error={activeQuery.error ?? completedQuery.error}
+						onRetry={() => {
+							void activeQuery.refetch();
+							void completedQuery.refetch();
+						}}
+					/>
+				)}
+
 				{/* Active Carts */}
 				{activeCarts.length > 0 && (
 					<div className="mb-6">

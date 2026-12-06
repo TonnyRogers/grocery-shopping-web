@@ -4,21 +4,14 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useNavigate } from "react-router-dom";
-import useShoppingCartContext from "@/hooks/use-shopping-cart-context";
-
-interface ShoppingCart {
-	id: string;
-	name: string;
-	date: string;
-	total: number;
-	itemCount: number;
-	completed: boolean;
-}
+import { ErrorState, LoadingState } from "@/components/QueryState";
+import { useCarts } from "@/hooks/api/use-carts";
 
 export function CartsOverview() {
 	const navigate = useNavigate();
 	const [searchTerm, setSearchTerm] = useState("");
-	const { items } = useShoppingCartContext();
+	const cartsQuery = useCarts();
+	const items = cartsQuery.data ?? [];
 
 	const filteredCarts = items.filter((cart) =>
 		cart.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -71,6 +64,11 @@ export function CartsOverview() {
 
 			<div className="flex-1 overflow-y-auto pb-20">
 				<div className="p-4 flex flex-col gap-6">
+					{cartsQuery.isPending && <LoadingState />}
+					{cartsQuery.isError && (
+						<ErrorState error={cartsQuery.error} onRetry={() => void cartsQuery.refetch()} />
+					)}
+
 					{activeCarts.length > 0 && (
 						<div>
 							<h2 className="text-lg font-semibold mb-3 text-foreground">
@@ -165,7 +163,7 @@ export function CartsOverview() {
 						</div>
 					</div>
 
-					{filteredCarts.length === 0 && (
+					{cartsQuery.isSuccess && filteredCarts.length === 0 && (
 						<div className="text-center py-12">
 							<div className="h-20 w-20 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
 								<ShoppingCart
