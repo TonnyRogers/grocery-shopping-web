@@ -4,6 +4,8 @@ Frontend do Grocery Shopping (React, Vite e TanStack Query). Os dados vêm do ba
 
 ## Rodando com o backend
 
+Requer **Node.js 24** (`.nvmrc`), porque o SDK do Firebase exige Node ≥ 24.12. O gerenciador de pacotes é o **npm** (`package-lock.json`); não use yarn.
+
 1. Suba a API. Veja a seção "Com o frontend" no README do `grocery-shopping-service`.
 2. Crie `.env.local` (ignorado pelo git) com as variáveis abaixo e rode `npm run dev`. O app abre em http://localhost:8080.
 
