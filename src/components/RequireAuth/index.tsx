@@ -16,7 +16,10 @@ export function RequireAuth() {
 	}
 
 	if (status !== "authenticated") {
-		return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+		// search + hash preservam, por exemplo, o código do convite em /join#<código>
+		// para quem abre o link ainda deslogado.
+		const from = `${location.pathname}${location.search}${location.hash}`;
+		return <Navigate to="/login" replace state={{ from }} />;
 	}
 
 	return <Outlet />;

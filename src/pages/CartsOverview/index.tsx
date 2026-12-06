@@ -5,7 +5,10 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useNavigate } from "react-router-dom";
 import { ErrorState, LoadingState } from "@/components/QueryState";
+import { SharedCartBadge } from "@/components/SharedCartBadge";
 import { useCarts } from "@/hooks/api/use-carts";
+import { sharedCardClass } from "@/lib/cart-sharing";
+import { cn } from "@/lib/utils";
 
 export function CartsOverview() {
 	const navigate = useNavigate();
@@ -78,7 +81,7 @@ export function CartsOverview() {
 								{activeCarts.map((cart) => (
 									<Card
 										key={cart.id}
-										className="p-4 cursor-pointer"
+										className={cn("p-4 cursor-pointer", sharedCardClass(cart))}
 										onClick={() => navigate(`/cart/${cart.id}`)}
 									>
 										<div className="flex items-center justify-between">
@@ -99,6 +102,7 @@ export function CartsOverview() {
 													<p className="text-sm text-muted-foreground">
 														{cart.itemCount} itens • Em progresso
 													</p>
+													<SharedCartBadge cart={cart} className="mt-1" />
 												</div>
 											</div>
 											<div className="text-right">
@@ -125,7 +129,7 @@ export function CartsOverview() {
 							{completedCarts.map((cart) => (
 								<Card
 									key={cart.id}
-									className="p-4 cursor-pointer opacity-80"
+									className={cn("p-4 cursor-pointer opacity-80", sharedCardClass(cart))}
 									onClick={() => navigate(`/cart/${cart.id}`)}
 								>
 									<div className="flex items-center justify-between">
@@ -146,6 +150,7 @@ export function CartsOverview() {
 												<p className="text-sm text-muted-foreground">
 													{cart.itemCount} itens • Finalizada
 												</p>
+												<SharedCartBadge cart={cart} className="mt-1" />
 											</div>
 										</div>
 										<div className="text-right">

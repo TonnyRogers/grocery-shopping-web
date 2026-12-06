@@ -156,3 +156,46 @@ export function useRemoveProduct(cartId: string) {
 		onError: (error) => onCartConflict(queryClient, cartId, error),
 	});
 }
+
+// ---------- compartilhamento ----------
+
+/** Gera o convite. Não vai para o cache: o código é uma credencial de uso único. */
+export function useCreateCartInvite(cartId: string) {
+	return useMutation({
+		mutationFn: () => cartsApi.createInvite(cartId),
+	});
+}
+
+export function useAcceptCartInvite() {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (code: string) => cartsApi.acceptInvite(code),
+		onSuccess: (cart) => {
+			onCartChanged(queryClient, cart);
+			// O gasto do carrinho compartilhado passa a contar nos insights de quem entrou.
+			void queryClient.invalidateQueries({ queryKey: queryKeys.insights });
+		},
+	});
+}
+
+/**
+ * leaving = true: o próprio usuário sai e perde o acesso (tira o carrinho do cache).
+ * leaving = false: o dono removeu o parceiro (recarrega o carrinho).
+ */
+export function useRemoveCartMember(cartId: string) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: ({ memberId }: { memberId: string; leaving: boolean }) =>
+			cartsApi.removeMember(cartId, memberId),
+		onSuccess: (_, { leaving }) => {
+			if (leaving) {
+				queryClient.removeQueries({ queryKey: queryKeys.cart(cartId) });
+			} else {
+				void queryClient.invalidateQueries({ queryKey: queryKeys.cart(cartId) });
+			}
+			void queryClient.invalidateQueries({ queryKey: ["carts", "list"] });
+			void queryClient.invalidateQueries({ queryKey: queryKeys.insights });
+		},
+		onError: (error) => onCartConflict(queryClient, cartId, error),
+	});
+}
