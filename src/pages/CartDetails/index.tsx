@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
 	ArrowLeft,
 	Plus,
@@ -14,6 +15,8 @@ import { cn } from "@/lib/utils";
 import { ErrorState, LoadingState } from "@/components/QueryState";
 import { CartSharingPanel } from "@/components/CartSharingPanel";
 import { SharedCartBadge } from "@/components/SharedCartBadge";
+import { EditProductDialog } from "@/components/EditProductDialog";
+import type { Product } from "@/models/product";
 import {
 	useCart,
 	useCompleteCart,
@@ -28,6 +31,7 @@ export function CartDetails() {
 	const updateProduct = useUpdateProduct(id);
 	const removeProduct = useRemoveProduct(id);
 	const completeCartMutation = useCompleteCart(id);
+	const [editingProduct, setEditingProduct] = useState<Product | null>(null);
 
 	const currentCart = cartQuery.data;
 	const products = currentCart?.products ?? [];
@@ -222,7 +226,13 @@ export function CartDetails() {
 
 								{!isReadOnly && (
 									<div className="flex gap-1 shrink-0">
-										<Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+										<Button
+											variant="ghost"
+											size="sm"
+											onClick={() => setEditingProduct(product)}
+											className="h-8 w-8 p-0"
+											aria-label={`Editar ${product.name}`}
+										>
 											<Edit3 className="h-4 w-4" />
 										</Button>
 										<Button
@@ -270,6 +280,12 @@ export function CartDetails() {
 					</div>
 				</div>
 			)}
+
+			<EditProductDialog
+				cartId={id}
+				product={isReadOnly ? null : editingProduct}
+				onClose={() => setEditingProduct(null)}
+			/>
 		</div>
 	);
 }

@@ -133,9 +133,13 @@ export function useUpdateProduct(cartId: string) {
 			if (previous) {
 				queryClient.setQueryData<ShoppingCart>(key, {
 					...previous,
-					products: previous.products.map((p) =>
-						p.id === productId ? { ...p, ...input } : p,
-					),
+					products: previous.products.map((p) => {
+						if (p.id !== productId) return p;
+						const next = { ...p, ...input };
+						// Prévia do subtotal ao editar preço/quantidade; o valor oficial
+						// (e o total do carrinho) chega na resposta da API, em onSuccess.
+						return { ...next, subtotal: next.quantity * next.price };
+					}),
 				});
 			}
 			return { previous };
