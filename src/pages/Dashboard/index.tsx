@@ -3,7 +3,10 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { useNavigate } from "react-router-dom";
 import { ErrorState, LoadingState } from "@/components/QueryState";
+import { SharedCartBadge } from "@/components/SharedCartBadge";
 import { useCarts, useSpendingInsights } from "@/hooks/api/use-carts";
+import { sharedCardClass } from "@/lib/cart-sharing";
+import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 
 export function Dashboard() {
@@ -91,7 +94,7 @@ export function Dashboard() {
 							{activeCarts.map((cart) => (
 								<Card
 									key={cart.id}
-									className="p-4 cursor-pointer"
+									className={cn("p-4 cursor-pointer", sharedCardClass(cart))}
 									onClick={() => navigate(`/cart/${cart.id}`)}
 								>
 									<div className="flex items-center justify-between">
@@ -106,6 +109,7 @@ export function Dashboard() {
 												<p className="text-sm text-muted-foreground">
 													{cart.itemCount} itens
 												</p>
+												<SharedCartBadge cart={cart} className="mt-1" />
 											</div>
 										</div>
 										<div className="text-right">
@@ -133,7 +137,7 @@ export function Dashboard() {
 						{completedCarts.slice(0, 3).map((cart) => (
 							<Card
 								key={cart.id}
-								className="p-4 cursor-pointer opacity-75"
+								className={cn("p-4 cursor-pointer opacity-75", sharedCardClass(cart))}
 								onClick={() => navigate(`/cart/${cart.id}`)}
 							>
 								<div className="flex items-center justify-between">
@@ -148,6 +152,7 @@ export function Dashboard() {
 											<p className="text-sm text-muted-foreground">
 												{cart.itemCount} itens • Finalizada
 											</p>
+											<SharedCartBadge cart={cart} className="mt-1" />
 										</div>
 									</div>
 									<div className="text-right">

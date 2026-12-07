@@ -12,6 +12,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { ErrorState, LoadingState } from "@/components/QueryState";
+import { CartSharingPanel } from "@/components/CartSharingPanel";
+import { SharedCartBadge } from "@/components/SharedCartBadge";
 import {
 	useCart,
 	useCompleteCart,
@@ -97,9 +99,12 @@ export function CartDetails() {
 						<ArrowLeft className="h-4 w-4" />
 					</Button>
 					<div className="flex-1">
-						<h1 className="text-xl font-semibold text-foreground">
-							{currentCart.name}
-						</h1>
+						<div className="flex flex-wrap items-center gap-2">
+							<h1 className="text-xl font-semibold text-foreground">
+								{currentCart.name}
+							</h1>
+							<SharedCartBadge cart={currentCart} />
+						</div>
 						<p className="text-sm text-muted-foreground">
 							{isReadOnly
 								? "Compra finalizada"
@@ -147,6 +152,11 @@ export function CartDetails() {
 						</div>
 					</div>
 				</Card>
+			</div>
+
+			{/* Compartilhamento (convite, sair, remover parceiro) */}
+			<div className="shrink-0 px-4 pb-2">
+				<CartSharingPanel cart={currentCart} />
 			</div>
 
 			{/* Product list header */}

@@ -63,17 +63,36 @@ export function getErrorMessage(error: unknown): string {
 			return "Dados inválidos. Revise os campos e tente novamente.";
 		case 401:
 			return "Sua sessão expirou. Entre novamente.";
+		case 403:
+			return "Só quem criou o carrinho pode fazer isso.";
 		case 404:
-			return "Não encontramos este item. Ele pode ter sido removido.";
+			return error.message === "Invite not found or expired"
+				? "Este convite é inválido, já foi usado ou expirou. Peça um novo link."
+				: "Não encontramos este item. Ele pode ter sido removido.";
 		case 409:
-			return "Este carrinho foi alterado em outro dispositivo. Os dados foram atualizados.";
+			return "Este carrinho foi alterado em outro dispositivo ou pela outra pessoa. Os dados foram atualizados.";
 		case 422:
-			return error.message === "An empty cart cannot be completed"
-				? "Adicione ao menos um produto antes de finalizar."
-				: "Esta ação não é permitida para um carrinho finalizado.";
+			return businessRuleMessage(error.message);
 		case 429:
 			return "Muitas requisições. Aguarde um instante.";
 		default:
 			return "Erro no servidor. Tente novamente em instantes.";
 	}
+}
+
+/** Traduz as regras de negócio (422) pelo `detail` que o backend envia. */
+function businessRuleMessage(detail: string): string {
+	if (detail === "An empty cart cannot be completed") {
+		return "Adicione ao menos um produto antes de finalizar.";
+	}
+	if (detail === "You are already a member of this cart") {
+		return "Você já participa deste carrinho.";
+	}
+	if (detail.startsWith("A cart can be shared by at most")) {
+		return "Este carrinho já está compartilhado com outra pessoa.";
+	}
+	if (detail.startsWith("The owner cannot leave the cart")) {
+		return "Quem criou o carrinho não pode sair dele. Exclua o carrinho, se quiser.";
+	}
+	return "Esta ação não é permitida para um carrinho finalizado.";
 }

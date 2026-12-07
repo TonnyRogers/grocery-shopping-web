@@ -1,6 +1,7 @@
 import type { SpendingInsights } from "@/models/insights";
 import type { AddProductInput, UpdateProductInput } from "@/models/product";
 import type {
+	CartInvite,
 	CartStatus,
 	CreateCartInput,
 	ShoppingCart,
@@ -50,6 +51,24 @@ export const cartsApi = {
 	removeProduct: (cartId: string, productId: string) =>
 		apiRequest<ShoppingCart>(
 			`/v1/carts/${encodeURIComponent(cartId)}/products/${encodeURIComponent(productId)}`,
+			{ method: "DELETE" },
+		),
+
+	// ---------- compartilhamento ----------
+
+	createInvite: (cartId: string) =>
+		apiRequest<CartInvite>(`/v1/carts/${encodeURIComponent(cartId)}/invites`, {
+			method: "POST",
+		}),
+
+	/** O código vai no corpo (não na URL), para não parar em logs de acesso. */
+	acceptInvite: (code: string) =>
+		apiRequest<ShoppingCart>("/v1/cart-invites/accept", { method: "POST", body: { code } }),
+
+	/** memberId = o próprio usuário: sair do carrinho. Outro id: o dono removendo o parceiro. */
+	removeMember: (cartId: string, memberId: string) =>
+		apiRequest<void>(
+			`/v1/carts/${encodeURIComponent(cartId)}/members/${encodeURIComponent(memberId)}`,
 			{ method: "DELETE" },
 		),
 };

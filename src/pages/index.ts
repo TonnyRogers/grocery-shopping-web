@@ -4,5 +4,6 @@ export * from './CartsOverview';
 export * from './CreateCart';
 export * from './Dashboard';
 export * from './Insights';
+export * from './JoinCart';
 export * from './Login';
 export * from './NotFound';
