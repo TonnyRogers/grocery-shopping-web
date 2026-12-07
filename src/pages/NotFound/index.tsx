@@ -1,22 +1,28 @@
-import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import { MapPinOff } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { buttonVariants } from "@/components/ui/button-variants";
+import { EmptyState } from "@/components/EmptyState";
 
 export function NotFound() {
-  const location = useLocation();
+	const location = useLocation();
 
-  useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
-  }, [location.pathname]);
+	useEffect(() => {
+		console.error("404: rota inexistente:", location.pathname);
+	}, [location.pathname]);
 
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-gray-600">Oops! página não encontrada</p>
-        <a href="/" className="text-blue-500 underline hover:text-blue-700">
-          Voltar para a Home
-        </a>
-      </div>
-    </div>
-  );
-};
+	return (
+		<div className="flex h-dvh items-center justify-center bg-background">
+			<EmptyState
+				icon={MapPinOff}
+				title="Página não encontrada"
+				description="O endereço pode estar errado ou a página foi removida."
+				action={
+					<Link to="/" className={buttonVariants({ variant: "primary", size: "lg" })}>
+						Voltar ao início
+					</Link>
+				}
+			/>
+		</div>
+	);
+}
