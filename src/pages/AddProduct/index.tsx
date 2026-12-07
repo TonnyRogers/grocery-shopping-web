@@ -1,236 +1,122 @@
-import { useState } from "react";
-import { ArrowLeft, Package, DollarSign, Hash } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import { Input, Label } from "@/components/ui/Input";
-import { Card } from "@/components/ui/Card";
+import { useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { PageHeader } from "@/components/PageHeader";
+import { ProductFormFields } from "@/components/ProductFormFields";
+import { validateProductForm, type ProductFormValues } from "@/lib/product-form";
 import { toast } from "@/hooks/use-toast";
 import { useAddProduct } from "@/hooks/api/use-carts";
+import { formatCurrency, toDecimalInput } from "@/lib/format";
+
+const EMPTY_FORM: ProductFormValues = { name: "", quantity: "1", price: "" };
+
+/** Sugestões de preenchimento rápido (preços de referência, editáveis). */
+const QUICK_PRODUCTS = [
+	{ name: "Banana", price: 3.5 },
+	{ name: "Leite integral", price: 4.2 },
+	{ name: "Pão de forma", price: 5.8 },
+	{ name: "Ovos (dúzia)", price: 6.5 },
+	{ name: "Abacate", price: 2.8 },
+	{ name: "Iogurte", price: 7.2 },
+];
 
 export function AddProduct() {
 	const navigate = useNavigate();
 	const { cartId = "" } = useParams();
-	const [productName, setProductName] = useState("");
-	const [quantity, setQuantity] = useState("1");
-	const [price, setPrice] = useState("");
+	const [values, setValues] = useState<ProductFormValues>(EMPTY_FORM);
+	const [submitted, setSubmitted] = useState(false);
+	const [formKey, setFormKey] = useState(0);
 	const addProduct = useAddProduct(cartId);
 
-	const handleAddProduct = () => {
-		if (!cartId) return;
-		if (!productName.trim() || !quantity || !price) {
-			toast({
-				title: "All fields required",
-				description: "Please fill in all product details.",
-				variant: "destructive",
-			});
-			return;
-		}
-
-		const numQuantity = Number(quantity);
-		const numPrice = Number(price);
-
-		if (!(numQuantity > 0) || !(numPrice > 0)) {
-			toast({
-				title: "Invalid values",
-				description: "Quantity and price must be greater than zero.",
-				variant: "destructive",
-			});
-			return;
-		}
+	/** `addAnother`: limpa o formulário e continua na tela para cadastrar o próximo item. */
+	const submit = (addAnother: boolean) => {
+		setSubmitted(true);
+		const { input } = validateProductForm(values);
+		if (!cartId || !input) return;
 
 		// total e itemCount do carrinho são recalculados pelo backend.
-		addProduct.mutate(
-			{ name: productName.trim(), price: numPrice, quantity: numQuantity },
-			{
-				onSuccess: () => {
-					toast({
-						title: "Product added!",
-						description: `${productName} has been added to your cart.`,
-					});
+		addProduct.mutate(input, {
+			onSuccess: () => {
+				toast({ title: "Item adicionado", description: `${input.name} entrou na lista.` });
+				if (addAnother) {
+					setValues(EMPTY_FORM);
+					setSubmitted(false);
+					setFormKey((k) => k + 1); // remonta os campos para devolver o foco ao nome
+				} else {
 					navigate(-1);
-				},
+				}
 			},
-		);
+		});
 	};
 
-	const quickProducts = [
-		{ name: "Bananas", price: "3.50" },
-		{ name: "Leite Integral", price: "4.20" },
-		{ name: "Pão de Forma", price: "5.80" },
-		{ name: "Ovos", price: "6.50" },
-		{ name: "Abacate", price: "2.80" },
-		{ name: "Yogurt", price: "7.20" },
-	];
-
-	const fillQuickProduct = (product: (typeof quickProducts)[0]) => {
-		setProductName(product.name);
-		setPrice(product.price);
+	const handleSubmit = (event: FormEvent) => {
+		event.preventDefault();
+		submit(false);
 	};
 
 	return (
-		<div className="flex flex-col bg-background" style={{ height: "100dvh" }}>
-			<div className="shrink-0 bg-background border-b border-border">
-				<div className="flex items-center gap-4 p-4">
-					<Button
-						variant="ghost"
-						size="sm"
-						onClick={() => navigate(-1)}
-						className="h-8 w-8 p-0"
-					>
-						<ArrowLeft className="h-4 w-4" />
-					</Button>
-					<h1 className="text-xl font-semibold text-foreground">
-						Adc Produtos 🛍️
-					</h1>
-				</div>
-			</div>
+		<div className="flex h-dvh flex-col bg-background">
+			<PageHeader showBack title="Adicionar item" />
 
-			{/* Scrollable content */}
-			<div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-4">
-					<div className="flex justify-center mb-2">
-						<div
-							className="h-20 w-20 rounded-full flex items-center justify-center shadow-glow"
-							style={{ background: "var(--gradient-primary)" }}
-						>
-							<Package
-								style={{ height: "40px", width: "40px", color: "white" }}
+			<form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
+				<div className="flex-1 overflow-y-auto">
+					<div className="mx-auto flex max-w-2xl flex-col gap-6 p-4">
+						<Card className="p-4">
+							<ProductFormFields
+								key={formKey}
+								idPrefix="add-product"
+								values={values}
+								onChange={setValues}
+								showErrors={submitted}
+								autoFocusName
 							/>
-						</div>
-					</div>
+						</Card>
 
-					<Card style={{ padding: "24px" }}>
-						<div className="flex flex-col gap-6">
-							<div className="flex flex-col gap-2">
-								<Label htmlFor="productName">Nome</Label>
-								<div className="relative">
-									<Package
-										style={{
-											position: "absolute",
-											left: "12px",
-											top: "50%",
-											transform: "translateY(-50%)",
-											height: "16px",
-											width: "16px",
-											color: "hsl(var(--muted-foreground))",
-										}}
-									/>
-									<Input
-										id="productName"
-										value={productName}
-										onChange={(e) => setProductName(e.target.value)}
-										placeholder="Enter product name..."
-										style={{ paddingLeft: "40px" }}
-									/>
-								</div>
+						<section aria-labelledby="quick-products-title">
+							<h2
+								id="quick-products-title"
+								className="mb-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground"
+							>
+								Sugestões
+							</h2>
+							<p className="mb-3 text-sm text-muted-foreground">Toque para preencher nome e preço.</p>
+							<div className="flex flex-wrap gap-2">
+								{QUICK_PRODUCTS.map((product) => (
+									<button
+										key={product.name}
+										type="button"
+										onClick={() =>
+											setValues((v) => ({ ...v, name: product.name, price: toDecimalInput(product.price) }))
+										}
+										className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]"
+									>
+										{product.name}
+										<span className="tabular-nums text-muted-foreground">{formatCurrency(product.price)}</span>
+									</button>
+								))}
 							</div>
-
-							<div className="grid grid-cols-2 gap-4">
-								<div className="flex flex-col gap-2">
-									<Label htmlFor="quantity">Quantidade</Label>
-									<div className="relative">
-										<Hash
-											style={{
-												position: "absolute",
-												left: "12px",
-												top: "50%",
-												transform: "translateY(-50%)",
-												height: "16px",
-												width: "16px",
-												color: "hsl(var(--muted-foreground))",
-											}}
-										/>
-										<Input
-											id="quantity"
-											type="number"
-											min="1"
-											value={quantity}
-											onChange={(e) => setQuantity(e.target.value)}
-											placeholder="1"
-											style={{ paddingLeft: "40px" }}
-										/>
-									</div>
-								</div>
-
-								<div className="flex flex-col gap-2">
-									<Label htmlFor="price">Preço ($)</Label>
-									<div className="relative">
-										<DollarSign
-											style={{
-												position: "absolute",
-												left: "12px",
-												top: "50%",
-												transform: "translateY(-50%)",
-												height: "16px",
-												width: "16px",
-												color: "hsl(var(--muted-foreground))",
-											}}
-										/>
-										<Input
-											id="price"
-											type="number"
-											step="0.01"
-											min="0"
-											value={price}
-											onChange={(e) => setPrice(e.target.value)}
-											placeholder="0.00"
-											style={{ paddingLeft: "40px" }}
-										/>
-									</div>
-								</div>
-							</div>
-
-							{quantity && price && (
-								<div className="bg-muted/50 rounded-xl p-4">
-									<div className="flex justify-between items-center">
-										<span className="text-sm text-muted-foreground">
-											Custo total:
-										</span>
-										<span className="text-lg font-semibold text-foreground">
-											$
-											{(
-												Number(quantity || "0") * Number(price || "0")
-											).toFixed(2)}
-										</span>
-									</div>
-								</div>
-							)}
-						</div>
-					</Card>
-
-					<div className="mt-2">
-						<h3 className="text-lg font-medium mb-3 text-foreground">
-							Lista Rápida
-						</h3>
-						<div className="flex flex-col gap-2">
-							{quickProducts.map((product) => (
-								<Button
-									key={product.name}
-									variant="outline"
-									onClick={() => fillQuickProduct(product)}
-									className="h-12 justify-between bg-card hover:bg-accent"
-								>
-									<span>{product.name}</span>
-									<span className="text-muted-foreground">${product.price}</span>
-								</Button>
-							))}
-						</div>
+						</section>
 					</div>
+				</div>
 
-				<Card style={{ padding: "16px" }}>
-					<Button
-						onClick={handleAddProduct}
-						variant="primary"
-						style={{
-							width: "100%",
-							height: "48px",
-							fontSize: "1.125rem",
-						}}
-						disabled={!productName.trim() || !quantity || !price || addProduct.isPending}
-					>
-						{addProduct.isPending ? "Adicionando..." : "Adc ao Carrinho"}
-					</Button>
-				</Card>
-			</div>
+				<footer className="pb-safe shrink-0 border-t border-border bg-card px-4 pt-3 shadow-float">
+					<div className="mx-auto grid max-w-2xl grid-cols-2 gap-3">
+						<Button
+							variant="outline"
+							size="lg"
+							className="px-3"
+							onClick={() => submit(true)}
+							disabled={addProduct.isPending}
+						>
+							Salvar e novo
+						</Button>
+						<Button type="submit" variant="primary" size="lg" className="px-3" disabled={addProduct.isPending}>
+							{addProduct.isPending ? "Adicionando..." : "Adicionar"}
+						</Button>
+					</div>
+				</footer>
+			</form>
 		</div>
 	);
 }
