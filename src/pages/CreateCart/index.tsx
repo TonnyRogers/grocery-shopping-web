@@ -1,9 +1,9 @@
-import { useState } from "react";
-import { ArrowLeft, Calendar, ShoppingCart } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import { Input, Label } from "@/components/ui/Input";
-import { Card } from "@/components/ui/Card";
+import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { FieldError, Input, Label } from "@/components/ui/Input";
+import { PageHeader } from "@/components/PageHeader";
 import { toast } from "@/hooks/use-toast";
 import { useCreateCart } from "@/hooks/api/use-carts";
 
@@ -14,130 +14,109 @@ function today() {
 	return new Date(now.getTime() - offset).toISOString().split("T")[0];
 }
 
+const QUICK_CART_NAMES = [
+	"Compras da semana",
+	"Compra rápida",
+	"Almoço de domingo",
+	"Comida saudável",
+	"Churrasco do fim de semana",
+];
+
 export function CreateCart() {
 	const navigate = useNavigate();
 	const [cartName, setCartName] = useState("");
 	const [selectedDate, setSelectedDate] = useState(today);
+	const [submitted, setSubmitted] = useState(false);
 	const createCart = useCreateCart();
 
-	const handleCreateCart = () => {
-		if (!cartName.trim()) {
-			toast({
-				title: "Cart name required",
-				description: "Please enter a name for your shopping cart.",
-				variant: "destructive",
-			});
-			return;
-		}
+	const nameError = submitted && !cartName.trim() ? "Dê um nome ao carrinho." : null;
+	const dateError = submitted && !selectedDate ? "Escolha a data da compra." : null;
+
+	const handleSubmit = (event: FormEvent) => {
+		event.preventDefault();
+		setSubmitted(true);
+		if (!cartName.trim() || !selectedDate) return;
 
 		createCart.mutate(
 			{ name: cartName.trim(), date: selectedDate },
 			{
 				onSuccess: (cart) => {
-					toast({
-						title: "Cart created successfully!",
-						description: `"${cart.name}" is ready for shopping.`,
-					});
+					toast({ title: "Carrinho criado", description: `"${cart.name}" está pronto para a lista.` });
 					navigate(`/cart/${cart.id}`, { replace: true });
 				},
 			},
 		);
 	};
 
-	const quickCartNames = [
-		"Compras da semana",
-		"Compra rápida",
-		"Almoço de domingo",
-		"Comida saudavel",
-		"Churrasco do final de semana",
-	];
-
 	return (
-		<div className="flex flex-col bg-background" style={{ height: "100dvh" }}>
-			{/* Header */}
-			<div className="shrink-0 bg-background border-b border-border">
-				<div className="flex items-center gap-4 p-4">
-					<Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
-						<ArrowLeft className="h-4 w-4" />
-					</Button>
-					<h1 className="text-xl font-semibold text-foreground">
-						Novo carrinho 🛒
-					</h1>
-				</div>
-			</div>
+		<div className="flex h-dvh flex-col bg-background">
+			<PageHeader showBack title="Novo carrinho" />
 
-			{/* Scrollable content */}
-			<div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-4">
-				{/* Cart Icon */}
-				<div className="flex justify-center mb-2">
-					<div
-						className="h-20 w-20 rounded-full flex items-center justify-center text-white shadow-glow"
-						style={{ background: "var(--gradient-primary)" }}
-					>
-						<ShoppingCart className="h-10 w-10" />
-					</div>
-				</div>
+			<form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
+				<div className="flex-1 overflow-y-auto">
+					<div className="mx-auto flex max-w-2xl flex-col gap-6 p-4">
+						<Card className="flex flex-col gap-5 p-4">
+							<div className="flex flex-col gap-2">
+								<Label htmlFor="cartName">Nome do carrinho</Label>
+								<Input
+									id="cartName"
+									value={cartName}
+									onChange={(e) => setCartName(e.target.value)}
+									placeholder="Ex.: Compras do mês"
+									autoComplete="off"
+									autoFocus
+									aria-invalid={Boolean(nameError)}
+									aria-describedby="cartName-error"
+								/>
+								<FieldError id="cartName-error">{nameError}</FieldError>
+							</div>
 
-				{/* Cart Name Input */}
-				<Card style={{ padding: "1.5rem" }}>
-					<div className="flex flex-col gap-4">
-						<div className="flex flex-col gap-2">
-							<Label htmlFor="cartName">Nome do carrinho</Label>
-							<Input
-								id="cartName"
-								value={cartName}
-								onChange={(e) => setCartName(e.target.value)}
-								placeholder="Enter cart name..."
-							/>
-						</div>
-
-						<div className="flex flex-col gap-2">
-							<Label htmlFor="cartDate">Data da compra</Label>
-							<div className="relative w-full">
-								<Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+							<div className="flex flex-col gap-2">
+								<Label htmlFor="cartDate">Data da compra</Label>
 								<Input
 									id="cartDate"
 									type="date"
 									value={selectedDate}
 									onChange={(e) => setSelectedDate(e.target.value)}
-									className="pl-8 w-full"
+									aria-invalid={Boolean(dateError)}
+									aria-describedby="cartDate-error"
 								/>
+								<FieldError id="cartDate-error">{dateError}</FieldError>
 							</div>
-						</div>
-					</div>
-				</Card>
+						</Card>
 
-				{/* Quick Cart Names */}
-				<div>
-					<h3 className="text-lg font-medium mb-3 text-foreground">
-						Lista Básica
-					</h3>
-					<div className="flex flex-col gap-2">
-						{quickCartNames.map((name) => (
-							<Button
-								key={name}
-								variant="outline"
-								onClick={() => setCartName(name)}
-								className="h-12 justify-start"
+						<section aria-labelledby="quick-names-title">
+							<h2
+								id="quick-names-title"
+								className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground"
 							>
-								{name}
-							</Button>
-						))}
+								Sugestões de nome
+							</h2>
+							<div className="flex flex-wrap gap-2">
+								{QUICK_CART_NAMES.map((name) => (
+									<button
+										key={name}
+										type="button"
+										onClick={() => setCartName(name)}
+										aria-pressed={cartName === name}
+										className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] aria-pressed:border-primary aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+									>
+										{name}
+									</button>
+								))}
+							</div>
+						</section>
 					</div>
 				</div>
-			</div>
 
-			{/* Create Button - pinned at bottom */}
-			<div className="shrink-0 px-4 pb-4 pt-2 bg-background border-t border-border">
-				<Button
-					variant="primary"
-					onClick={handleCreateCart}
-					disabled={!cartName.trim() || !selectedDate || createCart.isPending}
-					className="w-full h-12 text-lg"
-				>
-					{createCart.isPending ? "Criando..." : "Criar carrinho de compras"}
-				</Button>
-			</div>
+				<footer className="pb-safe shrink-0 border-t border-border bg-card px-4 pt-3 shadow-float">
+					<div className="mx-auto max-w-2xl">
+						<Button type="submit" variant="primary" size="lg" className="w-full" disabled={createCart.isPending}>
+							{createCart.isPending ? "Criando..." : "Criar carrinho"}
+						</Button>
+					</div>
+				</footer>
+			</form>
 		</div>
 	);
 }

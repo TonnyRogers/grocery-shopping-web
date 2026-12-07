@@ -26,101 +26,21 @@ Variáveis `VITE_*` são embutidas no bundle e ficam **públicas**. A config web
 - Adicione o domínio da Vercel em *Firebase Console → Authentication → Settings → Authorized domains*.
 - Inclua esse domínio no `CORS_ORIGINS` do backend.
 
-## Arquitetura do cliente
+## Comandos
 
-```
-src/
-├── config/env.ts           # Variáveis VITE_* tipadas
-├── services/auth/          # AuthService: firebase | dev (import dinâmico)
-├── services/api/           # http-client (Bearer token + Problem Details) e carts-api
-├── hooks/api/use-carts.ts  # Queries/mutations TanStack Query (cache, invalidação, update otimista)
-├── lib/query-client.ts     # QueryClient: retry, toast de erro e 401 -> logout
-├── stores/auth-store.ts    # Zustand: usuário logado, status, signIn/signOut
-├── hooks/use-auth.tsx      # Fachada do auth store (useShallow)
-└── components/RequireAuth  # Guard das rotas autenticadas
+```bash
+npm run dev     # servidor de desenvolvimento (porta 8080)
+npm run build   # verificação de tipos + build de produção
+npm run lint    # eslint
 ```
 
-### Onde fica cada estado
+Ainda não há testes automatizados: antes de abrir um PR, `build` e `lint` precisam passar.
 
-| Tipo de estado | Ferramenta | Exemplos |
-|---|---|---|
-| Estado do **servidor** (dados da API) | React Query | carrinhos, produtos, insights |
-| Estado **global do cliente** | Zustand (`src/stores`) | usuário autenticado, status do login |
-| Estado **local** de tela | `useState` | busca, campos de formulário |
+## Documentação
 
-Regras:
-- **Nunca** copie dados da API para um store Zustand. Isso duplicaria o cache do React Query e geraria dessincronização.
-- Em componentes, prefira seletores (`useAuthStore((s) => s.status)`) ao store inteiro, para evitar re-renders desnecessários.
-- Os contextos internos dos componentes shadcn (`components/ui`) são estado do próprio componente e continuam como estão.
-
----
-
-## React + TypeScript + Vite (template original)
-
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+| Documento | Conteúdo |
+|---|---|
+| [AGENTS.md](AGENTS.md) | Guia rápido para quem vai mexer no código (pessoas e agentes de IA): mapa do código, regras e receitas |
+| [docs/architecture.md](docs/architecture.md) | Fluxo de dados, cache do React Query, autenticação, erros, rotas e compartilhamento |
+| [docs/design-system.md](docs/design-system.md) | Tokens de cor (com contraste medido), tipografia, componentes e esqueleto de tela |
+| [docs/known-issues.md](docs/known-issues.md) | Débitos conhecidos e ideias de melhoria, com prioridade |

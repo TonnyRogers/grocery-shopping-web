@@ -1,13 +1,13 @@
-import { Plus, ShoppingCart, TrendingUp, Calendar, LogOut } from "lucide-react";
-import { Card } from "@/components/ui/Card";
+import { BarChart3, LogOut, Plus, ShoppingBasket } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
-import { useNavigate } from "react-router-dom";
+import { CartListItem } from "@/components/CartListItem";
+import { EmptyState } from "@/components/EmptyState";
+import { PageHeader } from "@/components/PageHeader";
 import { ErrorState, LoadingState } from "@/components/QueryState";
-import { SharedCartBadge } from "@/components/SharedCartBadge";
 import { useCarts, useSpendingInsights } from "@/hooks/api/use-carts";
-import { sharedCardClass } from "@/lib/cart-sharing";
-import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
+import { formatCurrency } from "@/lib/format";
 
 export function Dashboard() {
 	const navigate = useNavigate();
@@ -20,156 +20,99 @@ export function Dashboard() {
 	const activeCarts = activeQuery.data ?? [];
 	const completedCarts = completedQuery.data ?? [];
 	const firstName = user?.name?.split(" ")[0];
+	const isLoaded = activeQuery.isSuccess && completedQuery.isSuccess;
 
 	return (
-		<div className="flex flex-col bg-background h-dvh w-full">
-			{/* Header */}
-			<div className="shrink-0 px-4 pt-4 pb-4 border-b border-border">
-				<div className="flex items-center justify-between mb-4">
-					<div>
-						<h1 className="text-2xl font-bold text-foreground">
-							Olá{firstName ? `, ${firstName}` : ""}!👋
-						</h1>
-						<p className="text-muted-foreground text-sm">
-							Pronto para sua próxima ida às compras?
-						</p>
-					</div>
-					<div className="flex items-center gap-2">
-						<div className="flex items-center gap-2 bg-primary/10 px-3 py-2 rounded-xl text-primary font-medium text-sm">
-							<TrendingUp className="h-4 w-4" />
-							<span>${totalSpentThisMonth.toFixed(2)}</span>
-						</div>
-						<Button
-							variant="ghost"
-							size="sm"
-							className="h-8 w-8 p-0"
-							aria-label="Sair"
-							onClick={() => void signOut()}
-						>
-							<LogOut className="h-4 w-4" />
-						</Button>
-					</div>
-				</div>
+		<div className="flex h-dvh w-full flex-col bg-background">
+			<PageHeader
+				title={`Olá${firstName ? `, ${firstName}` : ""}!`}
+				subtitle="Pronto para a próxima ida ao mercado?"
+				actions={
+					<Button variant="ghost" size="icon" aria-label="Sair da conta" onClick={() => void signOut()}>
+						<LogOut className="h-5 w-5" />
+					</Button>
+				}
+			/>
 
-				{/* Quick Actions */}
-				<div className="grid grid-cols-2 gap-3">
-					<Button
-						variant="primary"
-						className="h-16 flex-col gap-2"
-						onClick={() => navigate("/create-cart")}
+			<main className="pb-nav flex-1 overflow-y-auto">
+				<div className="mx-auto flex max-w-2xl flex-col gap-6 p-4">
+					{/* Destaque do mês */}
+					<Link
+						to="/insights"
+						className="block rounded-2xl bg-primary p-4 text-primary-foreground shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 					>
+						<span className="flex items-center justify-between text-sm font-medium opacity-90">
+							Gasto neste mês
+							<BarChart3 className="h-5 w-5" aria-hidden="true" />
+						</span>
+						<span className="mt-1 block text-3xl font-bold tracking-tight tabular-nums">
+							{formatCurrency(totalSpentThisMonth)}
+						</span>
+						<span className="mt-1 block text-sm opacity-90">Ver detalhes dos gastos →</span>
+					</Link>
+
+					<Button variant="outline" size="lg" className="w-full" onClick={() => navigate("/create-cart")}>
 						<Plus className="h-5 w-5" />
-						<span className="text-sm">Novo Carrinho</span>
+						Novo carrinho
 					</Button>
-					<Button
-						variant="outline"
-						className="h-16 flex-col gap-2"
-						onClick={() => navigate("/insights")}
-					>
-						<TrendingUp className="h-5 w-5" />
-						<span className="text-sm">Métricas</span>
-					</Button>
+
+					{(activeQuery.isPending || completedQuery.isPending) && <LoadingState />}
+					{(activeQuery.isError || completedQuery.isError) && (
+						<ErrorState
+							error={activeQuery.error ?? completedQuery.error}
+							onRetry={() => {
+								void activeQuery.refetch();
+								void completedQuery.refetch();
+							}}
+						/>
+					)}
+
+					{activeCarts.length > 0 && (
+						<section aria-labelledby="active-carts-title">
+							<h2 id="active-carts-title" className="mb-3 text-lg font-semibold text-foreground">
+								Em andamento
+							</h2>
+							<ul className="flex flex-col gap-2">
+								{activeCarts.map((cart) => (
+									<CartListItem key={cart.id} cart={cart} />
+								))}
+							</ul>
+						</section>
+					)}
+
+					{completedCarts.length > 0 && (
+						<section aria-labelledby="recent-carts-title">
+							<div className="mb-3 flex items-baseline justify-between">
+								<h2 id="recent-carts-title" className="text-lg font-semibold text-foreground">
+									Compras recentes
+								</h2>
+								<Link to="/carts" className="text-sm font-semibold text-primary hover:underline">
+									Ver todas
+								</Link>
+							</div>
+							<ul className="flex flex-col gap-2">
+								{completedCarts.slice(0, 3).map((cart) => (
+									<CartListItem key={cart.id} cart={cart} />
+								))}
+							</ul>
+						</section>
+					)}
+
+					{isLoaded && activeCarts.length === 0 && completedCarts.length === 0 && (
+						<EmptyState
+							icon={ShoppingBasket}
+							title="Nenhuma compra ainda"
+							description="Crie seu primeiro carrinho e monte a lista antes de ir ao mercado."
+							action={
+								<Button variant="primary" size="lg" onClick={() => navigate("/create-cart")}>
+									<Plus className="h-5 w-5" />
+									Criar primeiro carrinho
+								</Button>
+							}
+						/>
+					)}
 				</div>
-			</div>
-
-			<div className="flex-1 overflow-y-auto px-4 pt-4 pb-20">
-				{(activeQuery.isPending || completedQuery.isPending) && <LoadingState />}
-				{(activeQuery.isError || completedQuery.isError) && (
-					<ErrorState
-						error={activeQuery.error ?? completedQuery.error}
-						onRetry={() => {
-							void activeQuery.refetch();
-							void completedQuery.refetch();
-						}}
-					/>
-				)}
-
-				{/* Active Carts */}
-				{activeCarts.length > 0 && (
-					<div className="mb-6">
-						<h2 className="text-lg font-semibold mb-3 text-foreground">
-							Carrinhos Ativos
-						</h2>
-						<div className="flex flex-col gap-3">
-							{activeCarts.map((cart) => (
-								<Card
-									key={cart.id}
-									className={cn("p-4 cursor-pointer", sharedCardClass(cart))}
-									onClick={() => navigate(`/cart/${cart.id}`)}
-								>
-									<div className="flex items-center justify-between">
-										<div className="flex items-center gap-3">
-											<div className="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
-												<ShoppingCart className="h-5 w-5" />
-											</div>
-											<div>
-												<h3 className="font-medium text-foreground">
-													{cart.name}
-												</h3>
-												<p className="text-sm text-muted-foreground">
-													{cart.itemCount} itens
-												</p>
-												<SharedCartBadge cart={cart} className="mt-1" />
-											</div>
-										</div>
-										<div className="text-right">
-											<p className="font-semibold text-foreground">
-												${cart.total.toFixed(2)}
-											</p>
-											<div className="flex items-center gap-1 text-xs text-muted-foreground">
-												<Calendar className="h-3 w-3" />
-												{cart.date}
-											</div>
-										</div>
-									</div>
-								</Card>
-							))}
-						</div>
-					</div>
-				)}
-
-				{/* Recent Completed Carts */}
-				<div className="mb-6">
-					<h2 className="text-lg font-semibold mb-3 text-foreground">
-						Compras Recentes
-					</h2>
-					<div className="flex flex-col gap-3">
-						{completedCarts.slice(0, 3).map((cart) => (
-							<Card
-								key={cart.id}
-								className={cn("p-4 cursor-pointer opacity-75", sharedCardClass(cart))}
-								onClick={() => navigate(`/cart/${cart.id}`)}
-							>
-								<div className="flex items-center justify-between">
-									<div className="flex items-center gap-3">
-										<div className="h-10 w-10 bg-success/10 rounded-xl flex items-center justify-center text-success">
-											<ShoppingCart className="h-5 w-5" />
-										</div>
-										<div>
-											<h3 className="font-medium text-foreground">
-												{cart.name}
-											</h3>
-											<p className="text-sm text-muted-foreground">
-												{cart.itemCount} itens • Finalizada
-											</p>
-											<SharedCartBadge cart={cart} className="mt-1" />
-										</div>
-									</div>
-									<div className="text-right">
-										<p className="font-semibold text-foreground">
-											${cart.total.toFixed(2)}
-										</p>
-										<div className="flex items-center gap-1 text-xs text-muted-foreground">
-											<Calendar className="h-3 w-3" />
-											{cart.date}
-										</div>
-									</div>
-								</div>
-							</Card>
-						))}
-					</div>
-				</div>
-			</div>
+			</main>
 		</div>
 	);
 }
